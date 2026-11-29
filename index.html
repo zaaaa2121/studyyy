@@ -3837,7 +3837,7 @@ function pgBindExtras(){pgParkRender();
   document.getElementById('pg-strict').onchange=function(){pgState.strict=this.checked;pgSave()};
   document.getElementById('pg-auto').onchange=function(){pgState.auto=this.checked;pgSave()};
   document.getElementById('pg-gm').onclick=function(){pgState.goal=Math.max(1,pgState.goal-1);pgSave();pgRender()};
-  document.getElementById('pg-gp').onclick=function(){pgState.goal=Math.min(12,pgState.goal+1);pgSave();pgRender()};
+  document.getElementById('pg-gp').onclick=function(){pgState.goal=Math.min(30,pgState.goal+1);pgSave();pgRender()};
   app.querySelectorAll('[data-amb]').forEach(function(b){b.onclick=function(){pgState.amb=b.dataset.amb;pgSave();if(pgState.running)pgAmbStart();app.querySelectorAll('[data-amb]').forEach(function(x){x.classList.toggle('active',x===b)})}});
   var lis=document.querySelectorAll('#pg-log li b');pgState.log.forEach(function(l,i){if(lis[i])lis[i].textContent=l.t});
 }
@@ -5530,7 +5530,8 @@ function v14RoomHtml(){var o=v14(),ps=v14Peers(),m=v14Min();
   '<div class="v14-peers">'+ps.map(function(x){return '<div class="v14-p"><i style="background:'+x.c+'">'+x.n[0]+'</i><div><b>'+x.n+'</b><small>'+(x.f?'📖 '+x.m+' min · '+x.s:'☕ on break')+'</small></div></div>'}).join('')+'</div>'+
   '<div class="v14-row"><button class="v14b" data-v14="cheer">👏 Cheer the room</button></div>'+
   '<h3 style="margin-top:18px">🎯 Daily study goal · '+v14Fmt(m)+' / '+v14Fmt(o.goalMin)+'</h3><p class="v14s">Every focus minute and Study With Me minute is logged automatically. Hit the goal to extend your streak and open today’s chest.</p>'+
-  '<div class="v14-goals">'+[120,180,240,300,360,480].map(function(g){return '<button data-v14="goal:'+g+'" class="'+(o.goalMin===g?'on':'')+'">'+g/60+'h</button>'}).join('')+'</div>'+
+  '<div class="v14-goals">'+[120,180,240,300,360,480,600,720].map(function(g){return '<button data-v14="goal:'+g+'" class="'+(o.goalMin===g?'on':'')+'">'+g/60+'h</button>'}).join('')+'</div>'+
+  '<div class="v14-cust"><button class="v14s2" data-v14="gd" aria-label="30 minutes less">−</button><label>Your own <input id="v14-gi" type="number" inputmode="decimal" min="0.5" max="24" step="0.5" value="'+(Math.round(o.goalMin/6)/10)+'"> hours a day</label><button class="v14s2" data-v14="gu" aria-label="30 minutes more">+</button><button class="v14b" data-v14="gs">Set</button></div>'+(o.goalMin>=720?'<p class="v14s">That is a long day. Plan meals, short walks and sleep first, then study in the gaps. A tired mind learns slowly.</p>':'')+
   '<p class="v14s">🔥 Goal streak '+o.gs+' days · 🛡️ '+o.shield+' shield (saves your streak if you miss one day; earn one every 7 days) · 🥕 '+o.carrots+' carrots</p></div>'}
 function v14Goal(){var o=v14(),m=v14Min(),k=dayKey(),p=m/o.goalMin;
   [25,50,75].forEach(function(q){if(p>=q/100&&!o.hit[k+q]){o.hit[k+q]=1;var msg={25:'Quarter of today’s goal done. Good start 🌱',50:'Halfway there! '+v14Count()+' others are in the zone with you 💪',75:'75%! The finish line is close 🔥'}[q];pgToast(msg);pgSave()}});
@@ -5547,8 +5548,9 @@ document.addEventListener('click',function(e){var t=e.target.closest&&e.target.c
   else if(a==='pet'||a==='bunpet'){o.petUntil=Date.now()+2200;v14SwUpdate();setTimeout(v14SwUpdate,2300);var L=['Bun nuzzles you 💗','Bun thumps happily 🐰','Bun says: you’ve got this!','Bun hands you a carrot 🥕'];pgToast(L[Math.floor(Math.random()*L.length)])}
   else if(a==='rename'){var n;try{n=prompt('Name your study bunny',o.name)}catch(x){}if(n&&n.trim()){o.name=n.trim().slice(0,14);pgSave();v14Refresh()}}
   else if(a==='room'){openSheet('v14room',v14RoomHtml(),function(){})}
-  else if(a.indexOf('goal:')===0){o.goalMin=+a.slice(5);pgSave();var b=document.querySelector('.sheet-box,.sheet,.sh-body');openSheet('v14room',v14RoomHtml(),function(){});v14Refresh();v14SwUpdate()}
+  else if(a.indexOf('goal:')===0||a==='gd'||a==='gu'||a==='gs'){if(a==='gd')o.goalMin=Math.max(30,Math.round(o.goalMin)-30);else if(a==='gu')o.goalMin=Math.min(1440,Math.round(o.goalMin)+30);else if(a==='gs'){var gi=document.getElementById('v14-gi'),hv=gi?parseFloat(String(gi.value).replace(',','.')):NaN;if(!(hv>0)){pgToast('Type the hours, like 9 or 9.5');return}o.goalMin=Math.max(30,Math.min(1440,Math.round(hv*12)*5))}else o.goalMin=+a.slice(5);pgSave();openSheet('v14room',v14RoomHtml(),function(){});v14Refresh();v14SwUpdate();try{pgToast('🎯 Daily goal set to '+v14Fmt(o.goalMin))}catch(x){}}
 });
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target&&e.target.id==='v14-gi'){e.preventDefault();var b=document.querySelector('[data-v14="gs"]');if(b)b.click()}});
 /* ---- peers send you cheers while you focus ---- */
 setInterval(function(){try{if(document.hidden)return;var o=v14(),now=Date.now();if(!(pgState.running&&pgState.mode==='focus')&&!pgState.ot){return}
   if(!o.nx)o.nx=now+(6+Math.random()*6)*60000;if(now<o.nx)return;o.nx=now+(7+Math.random()*7)*60000;
@@ -5810,7 +5812,7 @@ function calRender(o){
  q('.cal2').innerHTML=rws.join('');q('.ctk').innerHTML=tk;
 }
 function remMsg(base,D){var n=0,d=Math.max(0,D|0),w='',run=!!(pgState.running&&pgState.mode==='focus'),brk=!!(pgState.running&&pgState.mode!=='focus');try{n=v14Count()}catch(e){}try{w=((sw3().ch||{}).why||'').slice(0,58)}catch(e){}
- var L=[base,'Everyone in this hall is studying. You belong right here.',n+' people are studying right now, just like you.','Only '+d+' days. You can do anything for '+d+' days.','Future you, qualified and calm, is built from hours like this.','Everyone who passed felt like skipping too. They sat down anyway.','A month of effort, then it’s behind you for good.','You don’t need motivation first. Begin, and it follows.','Not a big deal. One hour, then the next one.','Every hour you study now is one you never repeat.'];
+ var L=[base,'Everyone in this hall is studying. You belong right here.',n+' people are studying right now, just like you.','Only '+d+' days. You can do anything for '+d+' days.','Future you, qualified and calm, is built from hours like this.','Everyone who passed felt like skipping too. They sat down anyway.','A month of effort, then it’s behind you for good.','You don’t need motivation first. Begin, and it follows.','Not a big deal. One hour, then the next one.','Every hour you study now is one you never repeat.','People who care about you are quietly hoping you do well.',d>0?'Only '+d+' days. Do the minimum, but never zero.':'Do the minimum, but never zero.','You are more capable than your mood says right now.','A tiny start beats no start. Ten minutes counts.','Thousands of CA students are at their desks right now, like you.','A bad hour is not a bad day. Start again now.','Anxious? That means you care. Now do one small thing.','Sleep, water, one more block. That is the whole plan.','The calm, qualified you is made of hours like this one.','You don’t need to finish it all today. Just today’s part.','Every hour you put in tilts the odds your way.'];
  if(run)L=L.concat(['You’re studying with '+n+' people right now. Keep going.','Heads down, together. This is how it gets done.','Everyone here is getting something done. So are you.','They’re all working. You’re one of them.']);
  else if(brk)L=L.concat(['Short break. The hall is still working, so be back on time.','Water, stretch, breathe. Then back to your seat.']);
  else L=L.concat(['The hall is still studying. Your seat is waiting.','Everyone’s heads are down. Yours is next.','Nobody here is waiting to feel ready. Open the book.','Start now and you’re one of '+n+' working together.','The hall hasn’t stopped. Join them.','They all have something to finish today. So do you.']);
@@ -6016,7 +6018,7 @@ var _s=swSync;swSync=function(){_s();if(!document.getElementById('sw-fr'))return
 /* ===== v33: hour colours + plain timer screen ===== */
 (function(){
 var $=function(i){return document.getElementById(i)},ST=[215,185,150,105,52,28,340,278],lastH=-1,zIv=null,zIdle=0,zWake=null;
-function C(){var o=sw3();if(!o.hc)o.hc={on:0,t:8};o.hc.on=0;if(!(o.hc.t>=4&&o.hc.t<=12))o.hc.t=8;return o.hc}
+function C(){var o=sw3();if(!o.hc)o.hc={on:0,t:8};o.hc.on=0;if(!(o.hc.t>=1&&o.hc.t<=24))o.hc.t=8;return o.hc}
 function hrsNow(){var sec=pgTodaySec()+(pgState.running&&pgState.mode==='focus'?budElapsed()*60:0);return sec/3600}
 function hueFor(i,t){if(i>=t)return 45;var x=i/t*(ST.length-1),a=Math.floor(x),f=x-a,p=ST[a],q=ST[Math.min(a+1,ST.length-1)];return Math.round(p+(q-p)*f)}
 function curHue(){var c=C();return hueFor(Math.floor(hrsNow()),c.t)}
@@ -6034,7 +6036,7 @@ function pop(){var o=$('fm');if(!o)return;var p=$('sw-hcp');if(p){p.remove();ret
 document.addEventListener('click',function(e){var t=e.target.closest&&e.target.closest('[data-hc],#sw-hcb');
  if(!t){var p=$('sw-hcp');if(p&&!e.target.closest('#sw-hcp'))p.remove();return}
  if(t.id==='sw-hcb'){e.stopPropagation();pop();return}
- var c=C(),a=t.getAttribute('data-hc');if(a==='tg')c.on=c.on?0:1;else if(a==='m')c.t=Math.max(4,c.t-1);else if(a==='p')c.t=Math.min(12,c.t+1);else if(a==='eco'){var q0=sw3();q0.eco=q0.eco===0?1:0}else if(window._bgRx&&window._bgRx(a)){}else return;
+ var c=C(),a=t.getAttribute('data-hc');if(a==='tg')c.on=c.on?0:1;else if(a==='m')c.t=Math.max(1,c.t-1);else if(a==='p')c.t=Math.min(24,c.t+1);else if(a==='eco'){var q0=sw3();q0.eco=q0.eco===0?1:0}else if(window._bgRx&&window._bgRx(a)){}else return;
  pgSave();var p=$('sw-hcp');if(p)p.remove();paint();pop()},true);
 var _o=swOpen;swOpen=function(){_o();var o=$('fm');if(!o)return;sw3().min=false;lastH=-1;
  var ic=o.querySelector('.sw-ico');if(ic&&!$('sw-hcb')){var m=o.querySelector('#sw-mn');m.insertAdjacentHTML('beforebegin','<button class="sw-btn ic" id="sw-hcb" aria-label="Room options" title="Room options">⚙️</button>');m.title='Plain timer screen';m.setAttribute('aria-label','Timer screen')}
@@ -6306,7 +6308,7 @@ function eod(){var old=$('bged');if(old)old.remove();var d=D(),sec=pgTodaySec()+
  var h='<h3>🌙 Your day</h3><p class="emo">'+emo(sec,goal,dn,L.length)+'</p><div class="eb"><b>'+hm(sec/60)+'</b> studied <span>· goal '+hm(goal/60)+' · '+pc+'%</span></div><div class="ebars">'+bars+'</div>'
   +(L.length?'<h4>Tasks · '+dn+'/'+L.length+' done</h4><ul class="erw">'+rows+'</ul>':'<p class="emu">No planned tasks today.</p>')
   +(d.bank.s?'<div class="esv">⏱ Time saved by finishing early: <b>'+hm(d.bank.s)+'</b>'+(d.bank.u?' (used '+hm(d.bank.u)+')':'')+'</div>':'')
-  +(window._liEod?window._liEod():'')+'<h4>Tomorrow</h4>'+(tm?'<ul class="erw">'+tm+'</ul>':'<p class="emu">Nothing planned yet. Add the first task so you wake up with a plan.</p>')+'<input id="eo-in" maxlength="120" autocomplete="off" placeholder="＋ Tomorrow: AS29 45m by 5pm (Enter)">'
+  +(window._liEod?window._liEod():'')+(window._nfWin?window._nfWin():'')+'<h4>Tomorrow</h4>'+(tm?'<ul class="erw">'+tm+'</ul>':'<p class="emu">Nothing planned yet. Add the first task so you wake up with a plan.</p>')+'<input id="eo-in" maxlength="120" autocomplete="off" placeholder="＋ Tomorrow: AS29 45m by 5pm (Enter)">'
   +'<div class="ac"><button data-dp="eoc">Keep studying</button><button class="pl" data-dp="eodn">Close the day ✓</button></div>';
  document.body.insertAdjacentHTML('beforeend','<div id="bged"><div class="bqc">'+h+'</div></div>')}
 function emo(sec,goal,dn,n){var y=new Date();y.setDate(y.getDate()-1);var ys=pgDaySec(dayKey(y)),p=sec/Math.max(1,goal),m=sec>=60?hm(sec/60):'0m',t;
@@ -6421,23 +6423,23 @@ CHP.future=["Picture yourself after the results: relieved, qualified, proud. Tha
 CHP.ease=["Five minutes in. You started even though you didn't feel like it, and that's the real skill. Keep going, it only gets lighter.","Look at that. The hardest part, starting, is behind you. The next five minutes are easier.","Five minutes done. See? The feeling passed once you began. That's how it works for everyone."];
 var CHS=['rooting for you','you’ve got this','right here with you','go get it','proud of you already','I believe in you'];
 function chFill(t,c){var ok=true;var r=t.replace(/\{(\w+)\}/g,function(_,k){if(c[k]==null||c[k]===''){ok=false;return''}return c[k]});return ok?r:null}
-function chPick(kind,c){var L=CHP[kind]||[],h=CH().h,recent=h[kind]||[],pool=[];L.forEach(function(t,i){if(recent.indexOf(i)<0){var r=chFill(t,c);if(r)pool.push([i,r])}});if(!pool.length){h[kind]=[];L.forEach(function(t,i){var r=chFill(t,c);if(r)pool.push([i,r])})}if(!pool.length)return null;var p=pool[Math.floor(Math.random()*pool.length)];h[kind]=(h[kind]||[]).concat([p[0]]).slice(-Math.max(1,Math.min(4,L.length-1)));return p[1]}
+function chPick(kind,c){var L=CHP[kind]||[],h=CH().h,recent=h[kind]||[],pool=[];L.forEach(function(t,i){if(recent.indexOf(i)<0){var r=chFill(t,c);if(r)pool.push([i,r])}});if(!pool.length){h[kind]=[];L.forEach(function(t,i){var r=chFill(t,c);if(r)pool.push([i,r])})}if(!pool.length)return null;var p=pool[Math.floor(Math.random()*pool.length)];h[kind]=(h[kind]||[]).concat([p[0]]).slice(-Math.max(1,Math.min(10,L.length-1)));return p[1]}
 var chLast=0,chT=0;
 function chHide(){var o=$('sw-ch');if(!o)return;o.classList.add('out');setTimeout(function(){if(o.parentNode)o.remove()},400)}
 function cheer(kind,x){x=x||{};var f=$('fm'),C=CH();if(!C.on||!f||!f.classList.contains('sw'))return false;
- var now=Date.now(),free={li:1,start:1,task:1,all:1,block:1,rest:1,test:1,morning:1,morning0:1,night:1,beat:1,half:1,goal:1,nudge:1};if(!free[kind]&&now-chLast<60000)return false;
- var t=cur&&cur(),c={task:x.task||(t&&t.t)||'',m:pgState.focus,d:chDays()||chDom(),cnt:chCnt(),l:x.l,dn:x.dn,n:x.n,r:x.r,rep:C.rep,first:x.first,tot:x.tot,s:x.n===1?'':'s'},k=kind==='test'?'start':kind;
- var pk=k,rr=Math.random();if(k==='mid'&&C.ease&&C.ease===pgState.endsAt)pk='ease';else if({start:1,mid:1,back:1,pause:1,morning:1,nudge:1,rest:1}[k]){if(C.fm&&rr<.3)pk='now';else if(rr<.62)pk=['crowd','month','future'][Math.floor(Math.random()*3)]}var msg=chPick(pk,c)||chPick(k,c),sg0='',mi=chMine();if(mi.length&&{start:1,mid:1,fin:1,back:1,pause:1,block:1,nudge:1,morning:1,morning0:1}[k]&&Math.random()<.32){var q=chPickMine(mi);if(q){msg=q.msg;sg0=q.nm}}if(!msg)return false;var hr=new Date().getHours();
+ var now=Date.now(),free={li:1,start:1,task:1,all:1,block:1,rest:1,test:1,morning:1,morning0:1,night:1,beat:1,half:1,goal:1,nudge:1,slump:1,push:1,minday:1,helped:1,week:1,mile:1};if(!free[kind]&&now-chLast<60000)return false;
+ var t=cur&&cur(),c={task:x.task||(t&&t.t)||'',m:pgState.focus,d:chDays()||chDom(),cnt:chCnt(),l:x.l,dn:x.dn,n:x.n,r:x.r,rep:C.rep,first:x.first,tot:x.tot,s:x.n===1?'':'s'},k=kind==='test'?'start':kind;chCtx(c,x);
+ var pk=k,rr=Math.random();if(k==='mid'&&C.ease&&C.ease===pgState.endsAt)pk='ease';else if({start:1,mid:1,back:1,pause:1,morning:1,nudge:1,rest:1}[k]){if(C.fm&&rr<.3)pk='now';else if(rr<.62)pk=chMix(k)}var msg=chPick(pk,c)||chPick(k,c),sg0='',mi=chMine();if(mi.length&&{start:1,mid:1,fin:1,back:1,pause:1,block:1,nudge:1,morning:1,morning0:1,slump:1,minday:1,push:1}[k]&&Math.random()<.32){var q=chPickMine(mi);if(q){msg=q.msg;sg0=q.nm}}if(!msg)return false;var hr=new Date().getHours();
  if(k==='start'&&pk!=='now'&&Math.random()<.5){if(hr<11)msg='Good morning. '+msg;else if(hr>=21)msg='Late one tonight, so let’s make it count. '+msg}
- var sub='';if(k==='task'||k==='all')sub=x.dn+' of '+x.n+' done today';else if(C.why&&(k==='start'||k==='back'||k==='pause')&&Math.random()<.4)sub='Remember why: '+C.why;
+ var sub='';if(k==='task'||k==='all')sub=x.dn+' of '+x.n+' done today';else if(C.why&&(k==='start'||k==='back'||k==='pause'||k==='nudge'||k==='slump'||k==='minday')&&Math.random()<.4)sub='Remember why: '+C.why;else if(C.ltr&&(k==='nudge'||k==='slump'||k==='minday'||k==='back'||k==='pause')&&Math.random()<.5)sub='Your note to yourself: '+C.ltr.slice(0,110);
  var sg=sg0||(C.nm?C.nm:CHS[Math.floor(Math.random()*CHS.length)]);chLast=now;
  var old=$('sw-ch');if(old)old.remove();clearTimeout(chT);
- document.body.insertAdjacentHTML('beforeend','<div id="sw-ch" role="status"><svg class="cha" viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#ffd9d0"/><path d="M12 18.2s-5.6-3.4-5.6-7.2a3.2 3.2 0 0 1 5.6-2.1 3.2 3.2 0 0 1 5.6 2.1c0 3.8-5.6 7.2-5.6 7.2z" fill="#ee6f74"/></svg><div class="chb"><p>'+esc(msg)+'</p>'+(sub?'<small>'+esc(sub)+'</small>':'')+'<span class="chn">— '+esc(sg)+'</span>'+(k==='nudge'||k==='pause'||k==='back'?'<button class="chhp" data-dp="nfo">Not feeling it? Tap here</button>':'')+'</div><button class="chk" aria-label="Close">×</button></div>');
+ document.body.insertAdjacentHTML('beforeend','<div id="sw-ch" role="status"><svg class="cha" viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#ffd9d0"/><path d="M12 18.2s-5.6-3.4-5.6-7.2a3.2 3.2 0 0 1 5.6-2.1 3.2 3.2 0 0 1 5.6 2.1c0 3.8-5.6 7.2-5.6 7.2z" fill="#ee6f74"/></svg><div class="chb"><p>'+esc(msg)+'</p>'+(sub?'<small>'+esc(sub)+'</small>':'')+'<span class="chn">— '+esc(sg)+'</span>'+chBtns(k)+'</div><button class="chk" aria-label="Close">×</button></div>');
  var o=$('sw-ch'),col=f.querySelector('.sw-col');if(window.innerWidth>1000){var tp=col?col.getBoundingClientRect().bottom+12:250;o.style.top=Math.max(120,tp)+'px'}
- o.addEventListener('click',function(){chHide()});chT=setTimeout(chHide,7000+msg.length*55);return true}
+ o.addEventListener('click',function(){chHide()});chT=setTimeout(chHide,7000+msg.length*55+(chBtns(k)?5000:0));return true}
 function chMine(){return String(CH().mine||'').split('\n').map(function(l){l=l.trim();if(!l)return null;var m=/^([^:]{1,24}):\s*(.+)$/.exec(l);return m?{nm:m[1].trim(),msg:m[2].trim()}:{nm:'',msg:l}}).filter(Boolean)}
 function chPickMine(L){var h=CH().h,rec=h.mine||[],pool=[];L.forEach(function(x,i){if(rec.indexOf(i)<0)pool.push(i)});if(!pool.length){rec=[];L.forEach(function(x,i){pool.push(i)})}var i=pool[Math.floor(Math.random()*pool.length)];h.mine=rec.concat([i]).slice(-Math.max(1,L.length-1));return L[i]}
-function chOpen(){chClose();var C=CH();document.body.insertAdjacentHTML('beforeend','<div id="bgch"><div class="bqc"><h3>💛 Your cheer</h3><p>Short, warm notes appear while you study: when you start, halfway, after a task, after a block, and when you come back from a distraction. Never loud, never pressuring.</p><label class="chrow"><input type="checkbox" id="ch-on" '+(C.on?'checked':'')+'> Show cheers</label><label class="chfl">Sign the notes as <small>(optional: a friend, Mom, “Future me”)</small><input id="ch-nm" maxlength="24" value="'+ea(C.nm)+'" placeholder="Leave empty for a few warm sign-offs"></label><label class="chfl">My why <small>(sometimes shown under a note)</small><input id="ch-why" maxlength="90" value="'+ea(C.why)+'" placeholder="e.g. Become a CA and make my parents proud"></label><label class="chfl">Notes from people who believe in you <small>(one per line, like \u201cMom: I\u2019m so proud of you\u201d. They get mixed into your cheers.)</small><textarea id="ch-mine" rows="4" maxlength="900" placeholder="Mom: Eat on time and study well, I\u2019m proud of you&#10;Best friend: You\u2019re going to crush it">'+esc(C.mine)+'</textarea></label><label class="chfl">If I miss this attempt, I repeat after <small>(used in the \u201cstill in your hands\u201d reminders)</small><input id="ch-rep" maxlength="24" value="'+ea(C.rep)+'"></label><label class="chrow"><input type="checkbox" id="ch-fm" '+(C.fm?'checked':'')+'> Remind me honestly what is at stake</label><label class="chrow"><input type="checkbox" id="ch-nd" '+(C.nd?'checked':'')+'> A gentle nudge if I haven\u2019t started in a while</label><div class="ac"><button data-dp="chx">Close</button><button data-dp="cht">Preview</button><button class="pl" data-dp="chs">Save</button></div></div></div>')}
+function chOpen(){chClose();var C=CH();document.body.insertAdjacentHTML('beforeend','<div id="bgch"><div class="bqc"><h3>💛 Your cheer</h3><p>Short, warm notes appear while you study: when you start, halfway, after a task, after a block, and when you come back from a distraction. Never loud, never pressuring.</p><label class="chrow"><input type="checkbox" id="ch-on" '+(C.on?'checked':'')+'> Show cheers</label><label class="chfl">Sign the notes as <small>(optional: a friend, Mom, “Future me”)</small><input id="ch-nm" maxlength="24" value="'+ea(C.nm)+'" placeholder="Leave empty for a few warm sign-offs"></label><label class="chfl">My why <small>(sometimes shown under a note)</small><input id="ch-why" maxlength="90" value="'+ea(C.why)+'" placeholder="e.g. Become a CA and make my parents proud"></label><label class="chfl">Notes from people who believe in you <small>(one per line, like \u201cMom: I\u2019m so proud of you\u201d. They get mixed into your cheers.)</small><textarea id="ch-mine" rows="4" maxlength="900" placeholder="Mom: Eat on time and study well, I\u2019m proud of you&#10;Best friend: You\u2019re going to crush it">'+esc(C.mine)+'</textarea></label><label class="chfl">If I miss this attempt, I repeat after <small>(used in the \u201cstill in your hands\u201d reminders)</small><input id="ch-rep" maxlength="24" value="'+ea(C.rep)+'"></label><label class="chrow"><input type="checkbox" id="ch-fm" '+(C.fm?'checked':'')+'> Remind me honestly what is at stake</label><label class="chrow"><input type="checkbox" id="ch-nd" '+(C.nd?'checked':'')+'> A gentle nudge if I haven\u2019t started in a while, plus small boosts in the afternoon and evening</label><div class="ac"><button data-dp="chx">Close</button><button data-dp="cht">Preview</button><button class="pl" data-dp="chs">Save</button></div></div></div>')}
 function chClose(){var m=$('bgch');if(m)m.remove()}
 function chSave(){var C=CH(),a=$('ch-on'),b=$('ch-nm'),c=$('ch-why');if(a)C.on=a.checked?1:0;if(b)C.nm=b.value.trim();if(c)C.why=c.value.trim();var mm=$('ch-mine'),nn=$('ch-nd'),rp=$('ch-rep'),fm=$('ch-fm');if(rp)C.rep=rp.value.trim()||'3 months';if(fm)C.fm=fm.checked?1:0;if(mm)C.mine=mm.value;if(nn)C.nd=nn.checked?1:0;pgSave();try{render2()}catch(e){}}
 var chRun=0,chOpenAt=Date.now();
@@ -6452,10 +6454,10 @@ function chTick(){try{chExtra()}catch(e){}if(!pgState.running||pgState.mode!=='f
  if(el>=dur*.28&&el<dur*.5&&C.q1!==key&&dur>=20&&C.mid!==key){C.q1=key;cheer('crowd')}
  if(el>=dur*.5&&C.mid!==key&&dur>=10){C.mid=key;cheer('mid',{l:Math.max(1,Math.round(dur-el))})}
  else if(dur-el<=5&&dur-el>0&&dur>=15&&C.fin!==key&&C.mid===key){C.fin=key;cheer('fin',{l:Math.max(1,Math.round(dur-el))})}}
-var _chso=swOpen;swOpen=function(){_chso();chOpenAt=Date.now();setTimeout(nfSync,500);setTimeout(function(){try{var C=CH(),hr=new Date().getHours();if(C.md!==dayKey()&&hr>=4&&hr<13){C.md=dayKey();pgSave();var d=D(),u=d.tasks.filter(function(t){return !t.done}),tot=u.reduce(function(a,t){return a+(t.b||0)},0);if(u.length)cheer('morning',{first:u[0].t,tot:hm(tot),n:u.length});else cheer('morning0')}}catch(e){}},2600)};
+var _chso=swOpen;swOpen=function(){_chso();chOpenAt=Date.now();setTimeout(nfSync,500);setTimeout(function(){try{var C=CH(),hr=new Date().getHours();if(C.md!==dayKey()&&hr>=4&&hr<13){C.md=dayKey();pgSave();var d=D(),u=d.tasks.filter(function(t){return !t.done}),tot=u.reduce(function(a,t){return a+(t.b||0)},0);if(chMileFire()){}else if(u.length)cheer('morning',{first:u[0].t,tot:hm(tot),n:u.length});else cheer('morning0')}}catch(e){}},2600)};
 var _chg=pgGo;pgGo=function(){var w=pgState.running;_chg.apply(this,arguments);if(!w&&pgState.running&&pgState.mode==='focus')setTimeout(function(){cheer('start')},900)};
 var _chp=pgPause;pgPause=function(){var w=pgState.running&&pgState.mode==='focus';_chp.apply(this,arguments);if(w)setTimeout(function(){if(!pgState.running)cheer('pause')},700)};
-var _chf=pgFinish;pgFinish=function(){var w=pgState.mode;_chf.apply(this,arguments);setTimeout(function(){cheer(w==='focus'?'block':'rest')},1400)};
+var _chf=pgFinish;pgFinish=function(){var w=pgState.mode,hp=false;try{hp=!!(CH().ease&&CH().ease===pgState.endsAt)}catch(e){}_chf.apply(this,arguments);setTimeout(function(){if(w==='focus'&&hp){CH().ease=0;if(!cheer('helped'))cheer('block')}else cheer(w==='focus'?'block':'rest')},1400)};
 var chHid=0;document.addEventListener('visibilitychange',function(){if(document.hidden){chHid=(pgState.running&&pgState.mode==='focus')?Date.now():0;chAway(1);return}chAway(0);if(chHid&&Date.now()-chHid>90000&&pgState.running&&pgState.mode==='focus')setTimeout(function(){cheer('back')},600);chHid=0});
 
 
@@ -6468,14 +6470,37 @@ var NFD={s:{ic:'😴',t:'Sleepy',h:'Wake your body first and the brain follows.'
  b:{ic:'🥱',t:'Bored or can’t focus',h:'Your brain wants something to do, not just something to read.',st:['Close the book and write 3 lines from memory.','Or explain it aloud as if you’re teaching a friend.','Then solve one question on it.'],go:'Start 10 minutes'}};
 function nfTask(){var t=cur&&cur();return t&&t.t?t.t:'your next task'}
 function nfWeek(){var C=CH(),t=Date.now()-6048e5;return (C.rl||[]).filter(function(x){return x>t}).length}
+var NFO=['a','h','l','s','r','b','u','g','p'],nfT=[],nfWT=0;
+function nfClear(){nfT.forEach(function(t){clearInterval(t);clearTimeout(t)});nfT=[]}
+function nfScreen(v){var o=NFD[v],h='<h3>'+o.ic+' '+o.t+'</h3><p>'+o.h+'</p>';
+ if(o.x)h+=o.x();
+ if(o.st&&o.st.length)h+='<ol class="nfl">'+o.st.map(function(x){return '<li>'+esc(x.replace('{task}',nfTask()))+'</li>'}).join('')+'</ol>';
+ h+='<p class="nfs">'+(o.nt||'Ten minutes only. At the five minute mark most people want to keep going.')+'</p>';
+ return h+'<div class="ac"><button data-dp="nfb">Back</button><button class="pl" data-dp="nfg">'+o.go+'</button></div>'}
 function nfOpen(v){nfClose();chHide();var C=CH(),n=chCnt(),d=chDays()||chDom(),w=nfWeek(),h='';
- if(!v)h='<h3>😮‍💨 Not feeling it? That’s normal.</h3><p>Nearly everyone feels this, even the toppers. It doesn’t mean you can’t. Once you begin, it usually fades within five minutes. What’s closest right now?</p><div class="nfo">'+['s','r','o','b'].map(function(k){return '<button data-dp="nfk:'+k+'"><i>'+NFD[k].ic+'</i><span>'+NFD[k].t+'</span></button>'}).join('')+'</div><p class="nfs">'+(n?n+' people in this hall are studying right now. ':'')+(d?'Only '+d+' days to go. ':'')+(w?'You’ve pushed through this '+w+(w===1?' time':' times')+' this week.':'')+'</p>'+(C.why?'<p class="nfs">Your why: '+esc(C.why)+'</p>':'')+'<div class="ac"><button data-dp="nfx">Close</button></div>';
- else{var o=NFD[v];h='<h3>'+o.ic+' '+o.t+'</h3><p>'+o.h+'</p><ol class="nfl">'+o.st.map(function(x){return '<li>'+esc(x.replace('{task}',nfTask()))+'</li>'}).join('')+'</ol><p class="nfs">Ten minutes only. At the five minute mark most people want to keep going.</p><div class="ac"><button data-dp="nfb">Back</button><button class="pl" data-dp="nfg">'+o.go+'</button></div>'}
- document.body.insertAdjacentHTML('beforeend','<div id="bgnf"><div class="bqc">'+h+'</div></div>');var m=$('bgnf');m.addEventListener('click',function(e){if(e.target===m)nfClose()})}
-function nfClose(){var m=$('bgnf');if(m)m.remove()}
+ if(!v||!NFD[v])h='<h3>😮‍💨 Not feeling it? That’s normal.</h3><p>Nearly everyone feels this, even the toppers. It doesn’t mean you can’t. Tell me what’s going on and we’ll sort it out together.</p><div class="nfo">'+NFO.map(function(k){return '<button'+(k==='p'?' class="wide"':'')+' data-dp="nfk:'+k+'"><i>'+NFD[k].ic+'</i><span>'+NFD[k].t+'</span></button>'}).join('')+'</div><p class="nfs">'+(n?n+' people in this hall are studying right now. ':'')+(d?'Only '+d+' days to go. ':'')+(w?'You’ve pushed through this '+w+(w===1?' time':' times')+' this week.':'')+'</p>'+(C.why?'<p class="nfs">Your why: '+esc(C.why)+'</p>':'')+'<div class="ac"><button data-dp="nfx">Close</button></div>';
+ else h=nfScreen(v);
+ document.body.insertAdjacentHTML('beforeend','<div id="bgnf"><div class="bqc"><button class="nfxx" data-dp="nfx" aria-label="Close">✕</button>'+h+'</div></div>');var m=$('bgnf');m.addEventListener('click',function(e){if(e.target===m)nfClose()});if(v==='h')nfCalc()}
+function nfClose(){nfClear();var m=$('bgnf');if(m)m.remove()}
+function nfBreath(){nfClear();var o=$('nf-tool');if(!o)return;o.innerHTML='<div class="nfbr"><div class="nfbc" id="nf-bc"></div><b id="nf-bt">Sit back and let your shoulders drop</b><small id="nf-bs"></small></div>';var n=0,tot=60;
+ var step=function(){var c=$('nf-bc'),t=$('nf-bt'),q=$('nf-bs');if(!c||!t){nfClear();return}
+  if(n>=tot){t.textContent='Well done. Notice if your body feels a little softer.';q.textContent='';c.classList.remove('in');nfClear();return}
+  var ph=n%10;if(ph===0){t.textContent='Breathe in through your nose';c.classList.add('in')}else if(ph===4){t.textContent='Slowly out through your mouth';c.classList.remove('in')}
+  q.textContent=(tot-n)+' s';n++};
+ step();nfT.push(setInterval(step,1000))}
+function nfCount(){nfClear();var o=$('nf-tool');if(!o)return;var n=5;o.innerHTML='<div class="nfcd" id="nf-cd">5</div>';
+ nfT.push(setInterval(function(){n--;var e=$('nf-cd');if(!e){nfClear();return}if(n<=0){nfClear();e.textContent='Go';nfT.push(setTimeout(function(){if($('bgnf'))nfStart()},350));return}e.textContent=n},1000))}
+function nfWorry(){var o=$('nf-tool');if(!o)return;nfClear();o.innerHTML='<textarea id="nf-wr" rows="3" maxlength="400" placeholder="What exactly am I afraid of? This stays on this screen only."></textarea><div class="nft2"><button class="nft" data-dp="nfwd">Done writing</button></div>';var t=$('nf-wr');if(t)t.focus()}
+function nfWrote(){var o=$('nf-tool');if(!o)return;o.innerHTML='<p class="nfs">Good. It’s out of your head and in front of you. Now look at it: which parts can you act on today (a chapter, a question, an early night)? Those are your only jobs. The rest can wait. Do the smallest one for 10 minutes.</p>'}
+function nfCalc(){var o=$('nf-out');if(!o)return;var D=parseInt(($('nf-d')||{}).value,10),H=parseFloat(String(($('nf-h')||{}).value).replace(',','.')),N=parseInt(($('nf-c')||{}).value,10);
+ if(!(D>=1&&H>0&&N>=1)){o.textContent='Fill in the chapters left and I’ll count it for you.';return}
+ var rev=D>10?7:Math.floor(D/3),ld=Math.max(1,D-rev),per=N/ld,mins=Math.round(H*60/per),pt=per<1?'less than one chapter a day':(Math.round(per*10)/10)+' chapter'+(Math.round(per*10)/10===1?'':'s')+' a day',v;
+ v=mins>=90?'Very doable. You can go deep and still have time.':mins>=45?'Doable. Stay steady every day and it gets done.':mins>=25?'Tight but workable. Do the high-marks chapters fully and skim the rest.':'Heavy, but not impossible. Cover the high-marks and your stronger chapters first, light-read the rest, and add an hour a day if you can.';
+ o.innerHTML='Keep the last <b>'+rev+'</b> day'+(rev===1?'':'s')+' for revision. That leaves <b>'+ld+'</b> study days: about <b>'+pt+'</b>, roughly <b>'+mins+' min</b> per chapter. '+v}
+function nfSaveLtr(){var t=$('nf-ltr');if(!t)return;CH().ltr=t.value.trim().slice(0,400);pgSave();try{pgToast('Saved. It will be here for the hard days 💛')}catch(e){}}
 function nfStart(){var C=CH();(C.rl=C.rl||[]).push(Date.now());C.rl=C.rl.slice(-80);nfClose();
  try{if(pgState.running){pgToast('You’re already in a block. Keep going 💛');return}var b=bud(),norm=b.prevFocus||pgState.focus;if(norm!==10){b.prevFocus=norm;pgState.focus=10}else b.prevFocus=0;pgState.mode='focus';pgState.remaining=600;pgSave();pgGo();C.ease=pgState.endsAt;pgSave()}catch(e){}}
-function nfAct(a){if(a==='nfo'||a==='nfb')nfOpen();else if(a==='nfx')nfClose();else if(a.indexOf('nfk:')===0)nfOpen(a.slice(4));else if(a==='nfg')nfStart()}
+function nfAct(a){if(a==='nfo'||a==='nfb')nfOpen();else if(a==='nfx')nfClose();else if(a.indexOf('nfk:')===0)nfOpen(a.slice(4));else if(a==='nfg')nfStart();else if(a==='nfbr')nfBreath();else if(a==='nfcd')nfCount();else if(a==='nfwr')nfWorry();else if(a==='nfwd')nfWrote();else if(a==='nfsv')nfSaveLtr()}
 function nfSync(){var f=$('fm');if(!f||!f.classList.contains('sw'))return;var b=$('sw-nf');if(!b){f.insertAdjacentHTML('beforeend','<button class="sw-nf" id="sw-nf" data-dp="nfo">😮‍💨 Not feeling it?</button>');b=$('sw-nf')}
  var fr=$('sw-fr'),r=fr&&fr.getBoundingClientRect(),x=400,y=14;if(r&&r.height&&r.top<70){x=Math.round(r.right+10);y=Math.round(r.top)}if(b.__x!==x||b.__y!==y){b.__x=x;b.__y=y;b.style.left=x+'px';b.style.top=y+'px'}}
 window._chAwayT=function(rem){var n=chCnt();return (Math.floor(Date.now()/3000)%2&&n)?'👥 '+n+' still studying. Come back':'📚 Come back · '+pgFmt(rem)+' left'};
@@ -6500,6 +6525,82 @@ var _lbf=pgFinish;pgFinish=function(){_lbf.apply(this,arguments);setTimeout(func
 window.__lbd={set:lbSet,life:lbLife,react:lbReact,vis:lbVis};
 CHP.li=['{r}'];window._chx=function(k,x){return cheer(k,x)};window._chx.cnt=function(){return chCnt()};
 CHP.crowd.push("Nobody here is waiting to feel motivated. They opened the book. Open yours.","{cnt} people, each with something to finish, all working at the same time. You're one of them.","Look at them. Heads down, pens moving. This is what getting it done looks like.");
+
+/* ---- v80: final touch: richer, data-aware motivation; bigger help for hard days; one win a day ---- */
+CHP.start.push("You don't have to feel ready. You just have to begin. {task}, {m} minutes.","Most of the weight is in the starting. Once you're in, it gets lighter.","Think only about this block, not the whole syllabus. Just {m} minutes of {task}.","Small and steady beats big and rare. This block is exactly what the plan needs.","{d} days left. Every block you do now is one less thing to worry about later.","The calm, confident you on exam day is being built right now.","Read the first line, then the next. That's all this block is.","You're allowed to be slow today. Just don't stop.","You're doing the one thing that matters most today: sitting down. Well done.");
+CHP.mid.push("The hardest minutes are behind you. The rest will go faster than you expect.","Right now you're proving something to yourself: that you can sit and do this.","Every minute here is a minute you won't have to worry about on exam day.","Most people drift around now. You're still here, and that's what counts.","Shoulders loose, breathe slowly. You're doing well.");
+CHP.fin.push("Don't stop early. You're close to the end of this block, so finish it with full attention.","A few minutes left. Finish strong, then stand up and stretch.","Nearly there. One last push and you can rest properly.");
+CHP.back.push("Back already. That's the habit that wins exams: drift, notice, return.","You came back. That's all that matters. Next line, go.","No need to feel bad. The page is right where you left it.");
+CHP.pause.push("Rest is allowed. Keep it short and come back to your seat.","Take your break. Water, a stretch, look at something far away. Then we continue.","A pause is part of the plan. When you're ready, we pick up the next line.");
+CHP.task.push("{task} is done and ticked. Every tick is proof that you do what you say you'll do.","One more thing finished. This is how a huge syllabus shrinks: one piece at a time.","Ticked off: {task}. That's real progress, not just effort.");
+CHP.block.push("A full block, done. That was real work. Stand up, drink water, stretch.","Another one in the bank. These add up faster than you think.","That's {bl} blocks so far. Each one is another brick in the wall you're building.","Well done. Walk a few steps, look at something far away for 20 seconds, then we go again.");
+CHP.morning.push("Good morning. {d} days to go. Today's job is simple: do {first}, then the next thing.","Morning! You don't need a perfect day. You need a decent one, repeated. Start with {first}.","Good morning. People who care about you are quietly hoping today goes well. Make the first block count: {first}.","New day. Book first, phone later. {first} is waiting.");
+CHP.morning0.push("Good morning! Even one small task makes today count. Add it below.","Morning. Pick the one chapter you've been avoiding and make that today's plan.");
+CHP.night.push("Day done. Whatever you got through today, you got through. Rest now, your brain files it away while you sleep.","Close the books, close the day. Tomorrow's you will thank tonight's you for sleeping on time.","Be kind to yourself tonight. You showed up, and showing up is most of this.","Sleep locks in what you studied today. Go and let it settle.");
+CHP.nudge.push("It's been a while. Ten minutes on {task}? Starting is the hard part, and you'll probably keep going.","Your seat is waiting and the hall is working. Ten minutes, that's all I ask.","Not in the mood? That's normal. Do ten minutes anyway and see how you feel after. The mood usually changes.","A tiny start beats a perfect plan. Open the page and read one paragraph.","Ten minutes now is a gift to exam-day you. Shall we?");
+CHP.crowd.push("Right now thousands of CA students across India are at their desks, preparing for the same exams. You're not behind. You're in the room with them.","Tonight, lights are on in thousands of homes where someone is studying for the same exam. Yours is one of them.","Everyone is tired of revising by this point. The ones who keep going are the ones who finish well.","{cnt} people are in the hall with you, and every one of them has felt this same doubt. Keep going together.");
+CHP.month.push("{d} days is enough to learn a lot, if you use them well. Use today well.","Only {d} days of this routine, and then you get your life back with the exam behind you.","{d} days. You can do anything for {d} days, and you've already done harder stretches than this.","One focused month changes a lot. You're inside that month right now.","{d} days left. Each hour you study is a small deposit you'll thank yourself for.");
+CHP.future.push("Imagine the day the results come: the relief, the call to family, the quiet pride. It starts with today.","A year from now you'll barely remember how tired you felt. You'll remember that you did it.","Picture your family's faces when you tell them. Now go earn that moment, one block at a time.","The qualified, confident, free-to-relax version of you is waiting. Send them a block today.");
+CHP.peer=["{pn} has been on {ps} for {pm} minutes right now. Sit down next to them, in spirit.","{pn} is deep into {ps}, {pm} minutes so far. Join them for ten?","{pn} started {pm} minutes ago and is still going. Your turn to match it.","{pn} is on {ps} right now. Same hour, same effort, you and them."];
+CHP.proof=["In the last 7 days you studied {wk}. That's real, and it counts.","You studied on {n7} of the last 7 days. Consistency like that is what passes exams.","Your best day this week was {best}. You've already shown you can do that.","{bl} focus blocks finished so far. You've done hard sessions before, so you can do one more now.","You've put in {mo} over the last 30 days. Nobody can take that away from you.","You've already done {tdy} today. A little more and it becomes a good day.","The proof is in your numbers: {wk} this week. You're not someone who can't study. You're someone who is doing it."];
+CHP.hope=["People who love you are quietly hoping you do well. You don't have to carry that as pressure. Let it be warmth.","Some of the people around you are rooting for you, even the ones who never say it. This hour is how you thank them.","Somebody out there is already proud of you for trying this hard. Keep going.","You're more capable than your mood says right now.","You've already come this far, and that didn't happen by luck.","It's okay to feel hopeful. The work you're doing is the kind that works.","It's easy for the people who care about you to believe in you. Make it easy for you too: do one block."];
+CHP.slump=["Afternoon slump? It hits almost everyone around this time. Splash some water on your face and do just ten minutes.","Post-lunch heaviness is normal. Stand up, drink water, and read one page standing.","The after-lunch dip passes in about half an hour. Walk a little, then start a small block.","Feeling sleepy at this hour is your body clock, not a flaw in you. Switch to solving one question and it eases."];
+CHP.push=["{gl} to go for today's goal. One more good block could close it. Finish the day strong.","The evening is where good days get made. {gl} left, and you can do this.","You're {gl} away from today's goal. That's one or two blocks."];
+CHP.minday=["Today is still open. A tiny day beats a zero day, so give it ten minutes before bed.","Not a big day, and that's fine. Ten minutes keeps the habit of showing up alive.","You don't have to make up for the whole day. Ten minutes on {task} and today counts.","Zero days are what hurt. Even ten minutes keeps you in the game."];
+CHP.helped=["You started when you didn't feel like it, and you finished. That's exactly the skill that gets people through this exam.","Ten minutes done. Notice how the feeling changed once you began? That's your proof for next time.","That one counts double, because you did it on a hard day.","The hardest ten minutes are the ones you didn't want to do. You did them. Proud of you."];
+CHP.week=["This week: {wk} across {n7} days. Be proud of that. A fresh week starts tomorrow, {d} days to go.","Week done. {wk} studied over {n7} days. Rest a little tonight, then let's go again.","Looking back at this week: {wk} over {n7} days. That's real work. Plan the next one tomorrow.","Week done. {wk} studied. Rest a little tonight, then let's go again."];
+CHP.mile=['{ml}'];
+var MILES={30:"30 days to go. A month is a short, workable stretch. Finish learning first, keep the last week for revision, and study a little every single day.",21:"Three weeks left. Be honest about what's still unlearnt and plan it. New topics when you're fresh, revision and questions later in the day.",14:"Two weeks left. Mix practice questions into every day. Writing answers is what the exam actually tests.",10:"Ten days. Don't start big new chapters unless they carry heavy marks. Make sure every subject has had at least one full revision.",7:"One week left. Revise, don't learn new things. Solve papers against the clock and study your mistakes. Protect your sleep, it matters more now.",5:"Five days. Short, focused revision of your own notes and formulas. Keep your routine and your sleep.",3:"Three days. Light revision only. Keep a short list of what to glance at, and get your admit card, ID and pens ready.",2:"Two days to go. Revise key points and formulas, not whole chapters. Eat well, sleep early, stay calm.",1:"Tomorrow it begins. Glance at your notes, pack your admit card, ID, pens and water, and sleep early. You've done the work. Trust it."};
+var chSC={t:0,v:null};
+function chStats(){var now=Date.now();if(chSC.v&&now-chSC.t<60000)return chSC.v;var s={wk:0,n7:0,best:0,mo:0,tdy:0,bl:0},i,v;
+ try{for(i=0;i<30;i++){v=i?pgDaySec(dayKey(new Date(now-i*864e5))):pgTodaySec()+(pgState.running&&pgState.mode==='focus'?budElapsed()*60:0);v=+v||0;s.mo+=v;if(i<7){s.wk+=v;if(v>=600)s.n7++;if(v>s.best)s.best=v}if(!i)s.tdy=v}}catch(e){}
+ s.bl=+pgState.done||0;chSC.t=now;chSC.v=s;return s}
+function chCtx(c,x){var s=chStats(),t0=0,gl=0,ps=[];try{t0=pgTodaySec()+(pgState.running&&pgState.mode==='focus'?budElapsed()*60:0)}catch(e){}
+ c.wk=s.wk>=1800?hm(s.wk/60):'';c.n7=s.n7>=2?s.n7:'';c.best=s.best>=1800?hm(s.best/60):'';c.mo=s.mo>=7200?hm(s.mo/60):'';c.bl=s.bl>=3?s.bl:'';c.tdy=t0>=600?hm(t0/60):'';
+ try{ps=v14Peers().filter(function(p){return p.f&&p.m>=4})}catch(e){}if(ps.length){var p=ps[Math.floor(Math.random()*ps.length)];c.pn=p.n;c.pm=p.m;c.ps=p.s}
+ try{gl=v14().goalMin*60-t0}catch(e){}c.gl=gl>=900?hm(gl/60):'';c.ml=x&&x.ml?x.ml:'';return c}
+function chMix(k){var a=['crowd','month','future','peer','proof','hope'];if(k==='back'||k==='pause')a=['crowd','hope','future','proof'];return a[Math.floor(Math.random()*a.length)]}
+function chMile(d){return d&&MILES[d]?MILES[d]:''}
+function chMileFire(){var C=CH(),k=dayKey(),g=C.g;if(!g||g.k!==k)g=C.g={k:k};if(g.ml)return false;var t=chMile(chDays()||chDom());if(!t)return false;g.ml=1;pgSave();return cheer('mile',{ml:t})}
+function chBtns(k){var idle=!pgState.running;if(k==='nudge'||k==='slump'||k==='minday'||k==='push')return idle?'<div class="chbs"><button class="chgo" data-dp="nfg">▶ Start 10 min</button><button class="chhp" data-dp="nfo">Not feeling it?</button></div>':'';if(k==='pause'||k==='back')return '<button class="chhp" data-dp="nfo">Not feeling it? Tap here</button>';return ''}
+function chExtra2(){var f=$('fm');if(!f||!f.classList.contains('sw'))return;var C=CH();if(!C.on)return;var now=Date.now(),g=C.g;if(!g||g.k!==dayKey())return;
+ if(now-chLast<240000||now-chOpenAt<25000||$('sw-ch')||$('bgnf')||$('bged')||$('bgch')||$('bgli'))return;
+ var d=new Date(),H=d.getHours()+d.getMinutes()/60,idle=!pgState.running,since=now-Math.max(chRun,chOpenAt),t0=0,goal=0;
+ try{t0=pgTodaySec()+(pgState.running&&pgState.mode==='focus'?budElapsed()*60:0)}catch(e){}try{goal=v14().goalMin*60}catch(e){}
+ if(!g.ml&&H>=5&&H<23&&chMileFire())return;
+ if(!g.wk&&d.getDay()===0&&H>=18&&H<23&&idle){var s=chStats();if(s.wk>=1800){g.wk=1;pgSave();cheer('week');return}}
+ if(!C.nd||!idle)return;
+ if(!g.sl&&H>=14&&H<16.75&&since>720000){g.sl=1;pgSave();cheer('slump');return}
+ if(!g.pu&&H>=19.5&&H<21.75&&goal-t0>=900&&since>360000){g.pu=1;pgSave();cheer('push');return}
+ if(!g.mn&&H>=18&&H<22.5&&t0<1500&&since>600000){g.mn=1;pgSave();cheer('minday')}}
+var _chE=chExtra;chExtra=function(){_chE.apply(this,arguments);try{chExtra2()}catch(e){}};
+NFD.a={ic:'😰',t:'Exam anxiety',h:'Nerves mean you care. They don’t mean you’ll fail. Anxiety and excitement feel almost the same in the body, so one calm minute helps more than you’d think.',
+ x:function(){return '<div class="nft2"><button class="nft" data-dp="nfbr">🌬️ Calm my body · 1 min</button><button class="nft" data-dp="nfwr">✍️ Write the worry down</button></div><div id="nf-tool"></div>'},
+ st:['Say the fear in one sentence. A vague fear feels huge, a written one shrinks.','Split it into “I can do something about this today” and “I can’t”. Only work on the first list.','Pick the easiest topic you know and give it 10 minutes. Confidence comes from small wins, not from thinking.','Check the basics: water, food, sleep. A tired, hungry brain makes everything look worse.'],
+ nt:'Still heavy for days, or it’s hurting your sleep or appetite? Please talk to someone you trust. In India, Tele-MANAS (14416) is free and open 24×7.',go:'Start 10 minutes on the easiest part'};
+NFD.h={ic:'📚',t:'Syllabus feels huge',h:'Nobody studies the whole syllabus at once. You only ever study one chapter at a time. Let’s count what is really left, so it stops being a fog.',
+ x:function(){var d=chDays()||chDom()||'',g=4;try{g=Math.round(v14().goalMin/6)/10}catch(e){}return '<div class="nfcalc"><label>Days left<input id="nf-d" type="number" inputmode="numeric" min="1" max="365" value="'+d+'"></label><label>Hours a day<input id="nf-h" type="number" inputmode="decimal" min="0.5" max="24" step="0.5" value="'+g+'"></label><label>Chapters left<input id="nf-c" type="number" inputmode="numeric" min="1" max="500" placeholder="e.g. 40"></label></div><p class="nfout" id="nf-out"></p>'},
+ st:['Pick by marks and by ease: big-weightage chapters first, easy wins second, the rest last.','Choose ONE chapter for today and write its name on paper. Nothing else is today’s job.','Done is better than perfect. A first pass over everything beats a perfect pass over half.'],go:'Start 10 minutes'};
+NFD.l={ic:'🛋️',t:'Can’t make myself start',h:'You don’t need motivation to begin. Motivation shows up after you start, not before. So let’s trick the starting part.',
+ x:function(){return '<div class="nft2"><button class="nft" data-dp="nfcd">⏱ Count me in · 5 seconds</button></div><div id="nf-tool"></div>'},
+ st:['Make it tiny: just open the book to today’s page. That is the whole job.','Read one line aloud, or write one line. The next line is always easier.','Promise yourself two minutes. If you want to stop after that, you can. Most people don’t.','Phone in another room. Sit at your study spot, not on the bed.'],go:'Start 10 minutes'};
+NFD.u={ic:'🧩',t:'Nothing is sticking',h:'Re-reading feels like learning, but it isn’t. Your brain keeps what it has to pull back out, not what it just looked at.',
+ st:['Start with one solved example or one question, then read the theory behind it.','Close the book and say it aloud in your own words, like teaching a friend.','Write 3 things you remember. Then check what you missed. That gap is where the learning happens.','Stuck for 10 minutes? Mark it, move on, and come back tomorrow. That is not failing, it just needs another pass.','Quiz yourself on today’s chapter tomorrow. Remembering again after a day is what makes it stay.'],go:'Start 10 minutes'};
+NFD.g={ic:'😞',t:'I feel behind',h:'Behind compared to whom? The only comparison that helps is you against last week, and you can only change what you do from now on.',
+ x:function(){var s=chStats(),L=[];if(s.wk>=1800)L.push('In the last 7 days you studied <b>'+hm(s.wk/60)+'</b>'+(s.n7>=2?' across <b>'+s.n7+' days</b>':''));if(s.tdy>=600)L.push('Today so far: <b>'+hm(s.tdy/60)+'</b>');return L.length?'<div class="nfpf">'+L.join('<br>')+'</div>':''},
+ st:['Forget the pile. Plan only the next 25 minutes.','Pick the one thing that would make today feel worth it, and do that first.','A little extra each day clears a backlog faster than one heroic day. Half an hour extra daily is 15 extra hours in a month.','Skip the guilt. It uses the energy you need for studying.'],go:'Start 10 minutes'};
+NFD.p={ic:'💪',t:'Show me I can do this',h:'No pep talk this time, just evidence from your own days.',
+ x:function(){var s=chStats(),C=CH(),L=[],a=(C.wins||[]).slice(-3).reverse();
+  if(s.wk>=600)L.push('⏱ <b>'+hm(s.wk/60)+'</b> studied in the last 7 days');
+  if(s.n7>=1)L.push('📅 Studied on <b>'+s.n7+' of the last 7 days</b>');
+  if(s.best>=600)L.push('🏅 Best day this week: <b>'+hm(s.best/60)+'</b>');
+  if(s.bl>=1)L.push('🧱 <b>'+s.bl+'</b> focus block'+(s.bl===1?'':'s')+' finished so far');
+  if(!L.length)L.push('🌱 You opened this room. That already counts.');
+  a.forEach(function(w){L.push('🌟 '+esc(w.t))});
+  return '<div class="nfpf">'+L.join('<br>')+'</div>'+'<label>'+(C.ltr?'Your note to yourself (tap to edit)':'Write a note to yourself for hard days')+'<textarea id="nf-ltr" rows="3" maxlength="400" placeholder="e.g. You have done hard things before. Open the book, ten minutes, that is all.">'+esc(C.ltr||'')+'</textarea></label><div class="nft2"><button class="nft" data-dp="nfsv">Save my note</button></div>'},
+ nt:'You don’t need to feel confident to do the next ten minutes. You just need to start.',go:'Start 10 minutes'};
+window._nfWin=function(){try{var C=CH(),k=dayKey(),a=C.wins||[],v='',i;for(i=a.length-1;i>=0;i--)if(a[i].k===k){v=a[i].t;break}return '<h4>🌟 One win from today</h4><input id="eo-win" maxlength="100" autocomplete="off" placeholder="Something you are glad you did, even a small one" value="'+ea(v)+'">'}catch(e){return ''}};
+document.addEventListener('input',function(e){var t=e.target;if(!t||!t.id)return;if(t.id==='eo-win'){clearTimeout(nfWT);nfWT=setTimeout(function(){try{var C=CH(),k=dayKey(),a=C.wins=C.wins||[],v=String(t.value||'').trim().slice(0,100),i,hit=false;for(i=a.length-1;i>=0;i--)if(a[i].k===k){hit=true;if(v)a[i].t=v;else a.splice(i,1);break}if(!hit&&v)a.push({k:k,t:v});C.wins=a.slice(-40);pgSave()}catch(x){}},400)}else if(t.id==='nf-d'||t.id==='nf-h'||t.id==='nf-c')nfCalc()});
 
 /* ---- v74: reading hall (seat map that fills and thins through the day) ---- */
 var HSEATS=48,hRank=null,hLast=null,hEv='',hEvT=0;
@@ -6712,7 +6813,7 @@ function pill(c,force){var f=$('fm');if(!f||!f.classList.contains('sw'))return;v
  var L=labs(c),g=gapSpan(f,b),k=0,w;
  for(k=0;k<5;k++){if(b.textContent!==L[k])b.textContent=L[k];b.style.maxWidth='none';w=b.offsetWidth;if(w<=g.w||k===4)break}
  var mw=Math.max(60,Math.floor(g.w));if(b.__m!==mw){b.__m=mw;b.style.maxWidth=mw+'px'}else b.style.maxWidth=mw+'px';
- var lf=Math.round(g.l);if(b.__l!==lf){b.__l=lf;b.style.left=lf+'px'}b.setAttribute('aria-label',L[0].replace(/[🔒✅]/g,'').trim())}
+ var lf=Math.round(g.l);if(b.__l!==lf){b.__l=lf;b.style.left=lf+'px'}var vh=Date.now()-openT<1200?'hidden':'';if(b.style.visibility!==vh)b.style.visibility=vh;b.setAttribute('aria-label',L[0].replace(/[🔒✅]/g,'').trim())}
 /* ---- the card ---- */
 function gapHtml(c){var lv=c.lvl,w=c.left>0?Math.min(100,Math.round(c.need*1.2/c.left*100)):100;
  var M={done:'Promise kept. Everything you do from here is a bonus.',ok:'You have room. Start early and the rest of the day is a bonus.',warn:'It’s getting tight. Start by '+tmx(c.latest)+' and you still make it.',hot:(c.need*1.2>c.left?'It won’t all fit today, even from this minute. Do all you can. Whatever is left moves to tomorrow.':'No slack left. Start now, because every minute you wait comes out of tomorrow.'),late:'The day ran out '+hm(c.need)+' short. It carries to tomorrow, on top of tomorrow’s own target.'};
@@ -6770,10 +6871,10 @@ function judge(c){var o=c.o,T0=T(),nd=o.nd,f=$('fm');if(!o.t.length||!f)return;
 function sync(force){var f=$('fm');if(!f||!f.classList.contains('sw')){wasOpen=false;return}
  if(!wasOpen){wasOpen=true;openT=Date.now();setTimeout(opening,14000)}
  var c=calc(),sg=[Math.floor(c.nm),Math.floor(c.U),c.o.t.map(function(t){return t.id+t.c+t.n+t.cy}).join(),c.lvl,f.clientWidth,(sw3().rx&&sw3().rx.li===0)?0:1].join('~');
- if(sg===lastSig&&!force&&Date.now()-lastPos<5000)return;lastSig=sg;lastPos=Date.now();
+ if(sg===lastSig&&!force&&Date.now()-lastPos<(Date.now()-openT<8000?900:5000))return;lastSig=sg;lastPos=Date.now();
  pill(c);if($('bgli'))top(false);judge(c)}
 function opening(){var f=$('fm');if(!f||!f.classList.contains('sw')||document.hidden||busy())return;var c=calc(),o=c.o;
- if(!o.t.length||c.need<=.5||o.op===T())return;o.op=T();pgSave();say('Today you locked in '+names(o)+'. '+hm(c.need)+' to go, '+hm(c.left)+' left. Let’s begin.',true)}
+ if(!o.t.length||c.need<=.5||o.op===T())return;if($('sw-ch')&&(opening.w=(opening.w||0)+1)<=2){setTimeout(opening,9000);return}o.op=T();pgSave();say('Today you locked in '+names(o)+'. '+hm(c.need)+' to go, '+hm(c.left)+' left. Let’s begin.',true)}
 var _ss=swSync;swSync=function(){_ss.apply(this,arguments);try{sync()}catch(e){}};
 var _pf=pgFinish;pgFinish=function(){var r=_pf.apply(this,arguments);setTimeout(function(){try{var c=calc();if(c.o.t.length&&c.need>.5&&pgState.mode!=='focus')pgToast('🔒 '+hm(c.need)+' still to go on today’s lock-in')}catch(e){}},4500);return r};
 window._liSum=function(){try{var c=calc();return !c.o.t.length?'not set':c.lvl==='done'?'kept ✓':hm(c.need)+' to go · '+hm(c.left)+' left'}catch(e){return 'not set'}};
@@ -6914,5 +7015,36 @@ pgMigrate();envApply();navBuild();showHome();navSync();
 #bgli .lis2{font-size:13px;opacity:.85}
 #bgli .ac{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}#bgli .ac button{padding:10px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);color:#fff;font:700 13px system-ui;cursor:pointer}#bgli .ac button.pl{background:#ffd27a;color:#2a1b14;border-color:#ffd27a}
 @media(max-width:1000px){#fm #sw-fr{top:auto;left:12px;bottom:calc(238px + env(safe-area-inset-bottom,0px))}}
+</style>
+<style id="v80">
+.v14-cust{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.v14-cust label{display:flex;align-items:center;gap:8px;font:600 13px system-ui}
+.v14-cust input{width:76px;padding:7px 8px;border:1px solid rgba(127,127,127,.45);border-radius:10px;background:transparent;color:inherit;font:600 14px system-ui;text-align:center}
+.v14-cust .v14s2{width:34px;height:34px;border-radius:50%;border:1px solid rgba(127,127,127,.45);background:transparent;color:inherit;font:700 18px system-ui;cursor:pointer;line-height:1;padding:0}
+#sw-ch .chbs{display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap}
+#sw-ch .chbs .chhp{margin:0}
+#sw-ch .chgo{border:0;border-radius:99px;padding:6px 12px;background:#b5483f;color:#fff;font:700 12.5px system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 6px rgba(120,40,30,.3)}
+#bgnf .nfo .wide{grid-column:1/-1;justify-content:center;background:rgba(255,210,122,.14);border-color:rgba(255,210,122,.5)}
+#bgnf .nft2{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+#bgnf .nft{padding:10px 13px;border-radius:12px;border:1px solid rgba(255,210,122,.55);background:rgba(255,210,122,.12);color:#ffe3a6;font:700 13px system-ui;cursor:pointer}
+#bgnf #nf-tool:empty{display:none}#bgnf #nf-tool{margin:0 0 12px}
+#bgnf .nfbr{display:flex;flex-direction:column;align-items:center;gap:8px;padding:6px 0 4px}
+#bgnf .nfbc{width:56px;height:56px;border-radius:50%;margin:30px 0 26px;background:radial-gradient(circle at 35% 30%,#fff3cf,#ffd27a 55%,#e8a64a);box-shadow:0 0 26px rgba(255,210,122,.35);transition:transform 6s ease-in-out}
+#bgnf .nfbc.in{transform:scale(1.9);transition-duration:4s}
+#bgnf .nfbr b{font-size:15px}#bgnf .nfbr small{opacity:.7;font-size:12px}
+#bgnf .nfcd{font:800 64px system-ui;text-align:center;color:#ffd27a;padding:6px 0}
+#bgnf textarea{width:100%;box-sizing:border-box;border-radius:12px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);color:#fff;padding:10px;font:500 14px/1.45 system-ui;resize:vertical;margin:0 0 8px}
+#bgnf label{display:block;font-size:12.5px;opacity:.92;margin:0 0 10px}
+#bgnf .nfcalc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 10px}
+#bgnf .nfcalc label{margin:0;font-size:12px;font-weight:600}
+#bgnf .nfcalc input{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:9px 6px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;font:700 15px system-ui;text-align:center}
+#bgnf .nfout{min-height:20px;margin:0 0 12px;font-size:13.5px;line-height:1.55;color:#ffe3a6}#bgnf .nfout:empty{display:none}
+#bgnf .nfpf{background:rgba(255,255,255,.07);border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:13.5px;line-height:1.75}
+#bgnf .nfpf.nfno{color:#ffe3a6;line-height:1.5}#bgnf .nfpf small{opacity:.7;font-size:11.5px}
+#bged #eo-win{width:100%;box-sizing:border-box;margin-top:2px;border-radius:10px;border:1px solid rgba(245,180,90,.5);background:rgba(255,255,255,.1);color:#fff;padding:9px 11px;font:600 14px system-ui}
+#bgnf .bqc{position:relative}#bgnf h3{padding-right:34px}
+#bgnf .nfxx{position:absolute;top:12px;right:12px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font:700 14px system-ui;cursor:pointer;padding:0;line-height:1}
+.v14-cust .v14b{border:0;border-radius:99px;padding:9px 16px;font:700 13px system-ui;background:var(--pg-accent,#3d9b5c);color:#fff;cursor:pointer}
+@media (prefers-reduced-motion:reduce){#bgnf .nfbc{transition:none}}
 </style>
 </body></html>
