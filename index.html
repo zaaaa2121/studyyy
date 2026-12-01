@@ -5485,7 +5485,7 @@ function v14St(){if(pgState.ot)return 'study';if(pgState.running)return pgState.
 var V14_PEERS=[['Aarav','FR'],['Priya','Audit'],['Kabir','GST'],['Sneha','Law'],['Rohan','Income Tax'],['Ananya','FR'],['Mehul','Audit'],['Isha','Tax'],['Tanvi','FM'],['Vikram','Law'],['Diya','GST'],['Neel','FR']];
 var V14_COL=['#e0705a','#3d9b5c','#4f8cff','#b565d9','#e0a23a','#2fa3a6'];
 function v14Peers(){var t=Date.now()/60000;return V14_PEERS.map(function(p,i){var c=(t+i*7.3)%30,f=c<25;return{n:p[0],s:p[1],f:f,m:Math.floor(f?c:c-25),c:V14_COL[i%6]}})}
-var LIBP=[[0,.5],[1,.32],[2,.2],[5,.14],[6,.3],[7,.62],[8,.96],[9,.78],[9.8,.55],[10.6,.74],[11.4,.82],[12.4,.5],[13.2,.44],[14.2,.8],[15.2,.93],[16.3,.62],[17,.5],[18,.84],[19,.9],[20.2,.56],[21,.78],[22,.97],[23,.88],[24,.5]];
+var LIBP=[[0,.14],[1,.08],[2,.06],[5,.1],[6,.24],[7,.58],[8,.96],[9,.78],[9.8,.55],[10.6,.74],[11.4,.82],[12.4,.5],[13.2,.44],[14.2,.8],[15.2,.93],[16.3,.62],[17,.5],[18,.84],[19,.9],[20.2,.56],[21,.78],[22,.97],[22.5,.9],[23,.62],[23.5,.32],[24,.14]];
 function libFrac(H){H=((H%24)+24)%24;for(var i=1;i<LIBP.length;i++){if(H<=LIBP[i][0]){var a=LIBP[i-1],b=LIBP[i],t=(H-a[0])/(b[0]-a[0]);t=t*t*(3-2*t);return a[1]+(b[1]-a[1])*t}}return .5}
 window._libF=libFrac;
 function libJit(){return (v14R(Math.floor(Date.now()/300000)+7)-.5)*.08}
@@ -6427,7 +6427,7 @@ function chPick(kind,c){var L=CHP[kind]||[],h=CH().h,recent=h[kind]||[],pool=[];
 var chLast=0,chT=0;
 function chHide(){var o=$('sw-ch');if(!o)return;o.classList.add('out');setTimeout(function(){if(o.parentNode)o.remove()},400)}
 function cheer(kind,x){x=x||{};var f=$('fm'),C=CH();if(!C.on||!f||!f.classList.contains('sw'))return false;
- var now=Date.now(),free={li:1,start:1,task:1,all:1,block:1,rest:1,test:1,morning:1,morning0:1,night:1,beat:1,half:1,goal:1,nudge:1,slump:1,push:1,minday:1,helped:1,week:1,mile:1};if(!free[kind]&&now-chLast<60000)return false;
+ var now=Date.now(),free={li:1,start:1,task:1,all:1,block:1,rest:1,test:1,morning:1,morning0:1,night:1,beat:1,half:1,goal:1,nudge:1,slump:1,push:1,minday:1,helped:1,week:1,mile:1};if(CH().lite&&!{start:1,block:1,morning:1,morning0:1,night:1,mile:1,week:1,helped:1,li:1,task:1,all:1,test:1,nudge:1,goal:1}[kind])return false;if(!free[kind]&&now-chLast<60000)return false;
  var t=cur&&cur(),c={task:x.task||(t&&t.t)||'',m:pgState.focus,d:chDays()||chDom(),cnt:chCnt(),l:x.l,dn:x.dn,n:x.n,r:x.r,rep:C.rep,first:x.first,tot:x.tot,s:x.n===1?'':'s'},k=kind==='test'?'start':kind;chCtx(c,x);
  var pk=k,rr=Math.random();if(k==='mid'&&C.ease&&C.ease===pgState.endsAt)pk='ease';else if({start:1,mid:1,back:1,pause:1,morning:1,nudge:1,rest:1}[k]){if(C.fm&&rr<.3)pk='now';else if(rr<.62)pk=chMix(k)}var msg=chPick(pk,c)||chPick(k,c),sg0='',mi=chMine();if(mi.length&&{start:1,mid:1,fin:1,back:1,pause:1,block:1,nudge:1,morning:1,morning0:1,slump:1,minday:1,push:1}[k]&&Math.random()<.32){var q=chPickMine(mi);if(q){msg=q.msg;sg0=q.nm}}if(!msg)return false;var hr=new Date().getHours();
  if(k==='start'&&pk!=='now'&&Math.random()<.5){if(hr<11)msg='Good morning. '+msg;else if(hr>=21)msg='Late one tonight, so let’s make it count. '+msg}
@@ -6439,9 +6439,9 @@ function cheer(kind,x){x=x||{};var f=$('fm'),C=CH();if(!C.on||!f||!f.classList.c
  o.addEventListener('click',function(){chHide()});chT=setTimeout(chHide,7000+msg.length*55+(chBtns(k)?5000:0));return true}
 function chMine(){return String(CH().mine||'').split('\n').map(function(l){l=l.trim();if(!l)return null;var m=/^([^:]{1,24}):\s*(.+)$/.exec(l);return m?{nm:m[1].trim(),msg:m[2].trim()}:{nm:'',msg:l}}).filter(Boolean)}
 function chPickMine(L){var h=CH().h,rec=h.mine||[],pool=[];L.forEach(function(x,i){if(rec.indexOf(i)<0)pool.push(i)});if(!pool.length){rec=[];L.forEach(function(x,i){pool.push(i)})}var i=pool[Math.floor(Math.random()*pool.length)];h.mine=rec.concat([i]).slice(-Math.max(1,L.length-1));return L[i]}
-function chOpen(){chClose();var C=CH();document.body.insertAdjacentHTML('beforeend','<div id="bgch"><div class="bqc"><h3>💛 Your cheer</h3><p>Short, warm notes appear while you study: when you start, halfway, after a task, after a block, and when you come back from a distraction. Never loud, never pressuring.</p><label class="chrow"><input type="checkbox" id="ch-on" '+(C.on?'checked':'')+'> Show cheers</label><label class="chfl">Sign the notes as <small>(optional: a friend, Mom, “Future me”)</small><input id="ch-nm" maxlength="24" value="'+ea(C.nm)+'" placeholder="Leave empty for a few warm sign-offs"></label><label class="chfl">My why <small>(sometimes shown under a note)</small><input id="ch-why" maxlength="90" value="'+ea(C.why)+'" placeholder="e.g. Become a CA and make my parents proud"></label><label class="chfl">Notes from people who believe in you <small>(one per line, like \u201cMom: I\u2019m so proud of you\u201d. They get mixed into your cheers.)</small><textarea id="ch-mine" rows="4" maxlength="900" placeholder="Mom: Eat on time and study well, I\u2019m proud of you&#10;Best friend: You\u2019re going to crush it">'+esc(C.mine)+'</textarea></label><label class="chfl">If I miss this attempt, I repeat after <small>(used in the \u201cstill in your hands\u201d reminders)</small><input id="ch-rep" maxlength="24" value="'+ea(C.rep)+'"></label><label class="chrow"><input type="checkbox" id="ch-fm" '+(C.fm?'checked':'')+'> Remind me honestly what is at stake</label><label class="chrow"><input type="checkbox" id="ch-nd" '+(C.nd?'checked':'')+'> A gentle nudge if I haven\u2019t started in a while, plus small boosts in the afternoon and evening</label><div class="ac"><button data-dp="chx">Close</button><button data-dp="cht">Preview</button><button class="pl" data-dp="chs">Save</button></div></div></div>')}
+function chOpen(){chClose();var C=CH();document.body.insertAdjacentHTML('beforeend','<div id="bgch"><div class="bqc"><h3>💛 Your cheer</h3><p>Short, warm notes appear while you study: when you start, halfway, after a task, after a block, and when you come back from a distraction. Never loud, never pressuring.</p><label class="chrow"><input type="checkbox" id="ch-on" '+(C.on?'checked':'')+'> Show cheers</label><label class="chfl">Sign the notes as <small>(optional: a friend, Mom, “Future me”)</small><input id="ch-nm" maxlength="24" value="'+ea(C.nm)+'" placeholder="Leave empty for a few warm sign-offs"></label><label class="chfl">My why <small>(sometimes shown under a note)</small><input id="ch-why" maxlength="90" value="'+ea(C.why)+'" placeholder="e.g. Become a CA and make my parents proud"></label><label class="chfl">Notes from people who believe in you <small>(one per line, like \u201cMom: I\u2019m so proud of you\u201d. They get mixed into your cheers.)</small><textarea id="ch-mine" rows="4" maxlength="900" placeholder="Mom: Eat on time and study well, I\u2019m proud of you&#10;Best friend: You\u2019re going to crush it">'+esc(C.mine)+'</textarea></label><label class="chfl">If I miss this attempt, I repeat after <small>(used in the \u201cstill in your hands\u201d reminders)</small><input id="ch-rep" maxlength="24" value="'+ea(C.rep)+'"></label><label class="chrow"><input type="checkbox" id="ch-fm" '+(C.fm?'checked':'')+'> Remind me honestly what is at stake</label><label class="chrow"><input type="checkbox" id="ch-lite" '+(C.lite?'checked':'')+'> Fewer messages: only at the start, after a block, morning and night</label><label class="chrow"><input type="checkbox" id="ch-nd" '+(C.nd?'checked':'')+'> A gentle nudge if I haven\u2019t started in a while, plus small boosts in the afternoon and evening</label><div class="ac"><button data-dp="chx">Close</button><button data-dp="cht">Preview</button><button class="pl" data-dp="chs">Save</button></div></div></div>')}
 function chClose(){var m=$('bgch');if(m)m.remove()}
-function chSave(){var C=CH(),a=$('ch-on'),b=$('ch-nm'),c=$('ch-why');if(a)C.on=a.checked?1:0;if(b)C.nm=b.value.trim();if(c)C.why=c.value.trim();var mm=$('ch-mine'),nn=$('ch-nd'),rp=$('ch-rep'),fm=$('ch-fm');if(rp)C.rep=rp.value.trim()||'3 months';if(fm)C.fm=fm.checked?1:0;if(mm)C.mine=mm.value;if(nn)C.nd=nn.checked?1:0;pgSave();try{render2()}catch(e){}}
+function chSave(){var C=CH(),a=$('ch-on'),b=$('ch-nm'),c=$('ch-why');if(a)C.on=a.checked?1:0;if(b)C.nm=b.value.trim();if(c)C.why=c.value.trim();var mm=$('ch-mine'),nn=$('ch-nd'),rp=$('ch-rep'),fm=$('ch-fm');if(rp)C.rep=rp.value.trim()||'3 months';if(fm)C.fm=fm.checked?1:0;if(mm)C.mine=mm.value;if(nn)C.nd=nn.checked?1:0;var lt=$('ch-lite');if(lt)C.lite=lt.checked?1:0;pgSave();try{render2()}catch(e){}}
 var chRun=0,chOpenAt=Date.now();
 function chExtra(){var f=$('fm');if(!f||!f.classList.contains('sw'))return;var C=CH(),now=Date.now(),k=dayKey(),g=C.g;if(!g||g.k!==k)g=C.g={k:k};
  if(pgState.running&&pgState.mode==='focus')chRun=now;
@@ -6508,15 +6508,26 @@ function chAway(){}
 
 /* ---- v78: the hall keeps working whatever you do; small study-life changes; nods when you begin ---- */
 var LBC={},LBP=[],LBT=[],lbTk=0;
+var lbQuiet=0,lbWv=0,lbRM=false;try{lbRM=window.matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+function lbDir(e){var P=LBP[+e.getAttribute('data-i')];return P&&P.x<465?-1:1}
+function lbFlip(e,on){if(lbRM){e.style.opacity=on;return}var d=lbDir(e);
+ if(on==='1'){e.style.transition='none';e.style.translate=(d*64)+'px 0px';void e.getBoundingClientRect();e.style.transition='';e.style.opacity='1';e.style.translate='0px 0px'}
+ else{e.style.opacity='0';e.style.translate=(d*64)+'px 0px'}}
+function lbArrive(g){if(lbRM)return;var els=[].slice.call(g.querySelectorAll('.lbs')).filter(function(e){return e.style.opacity!=='0'});lbQuiet=Date.now()+7500;
+ els.forEach(function(e){e.style.transition='none';e.style.opacity='0';e.style.translate=(lbDir(e)*64)+'px 0px';e.__a=(Math.random()*3).toFixed(2)});
+ void g.getBoundingClientRect();
+ els.forEach(function(e){e.style.transition='opacity 1.5s ease '+e.__a+'s,translate 2.3s ease-out '+e.__a+'s';e.style.opacity='1';e.style.translate='0px 0px'});
+ setTimeout(function(){[].forEach.call(g.querySelectorAll('.lbs'),function(e){e.style.transition=''})},7000)}
+function lbWave(){var now=Date.now();if(now<lbWv)return;if(lbWv){var v=lbVis(),k,n=4+Math.floor(Math.random()*3);for(k=0;k<n&&v.length;k++){var i=v.splice(Math.floor(Math.random()*v.length),1)[0];if(LBT.some(function(x){return x.i===i}))continue;LBT.push({i:i,at:now+2600+Math.random()*2200});lbSet(i,[8,9,8,10][Math.floor(Math.random()*4)],1)}}lbWv=now+(6+Math.random()*6)*60000}
 function lbHome(i){return Math.floor(lbH(i,5)*5)}
 function lbPose(i){return LBC[i]!=null?LBC[i]:lbHome(i)}
 function lbSet(i,pose,keep){var g=document.getElementById('lbcrowd'),P=LBP[i];if(!g||!P)return;var el=g.querySelector('.lbs[data-i="'+i+'"]');if(!el)return;var on=el.style.opacity!=='0';if(!keep)LBC[i]=pose;el.insertAdjacentHTML('afterend',lbPerson(i,P.x,P.Y,P.s,on,pose));el.remove()}
 function lbVis(){var g=document.getElementById('lbcrowd');return g?[].filter.call(g.querySelectorAll('.lbs'),function(e){return e.style.opacity!=='0'}).map(function(e){return +e.getAttribute('data-i')}):[]}
-function lbLife(){var f=$('fm');if(document.hidden||!f||!f.classList.contains('sw')||f.hasAttribute('data-nopeers'))return;var now=Date.now(),k,t;
+function lbLife(){var f=$('fm');if(Date.now()<lbQuiet)return;if(document.hidden||!f||!f.classList.contains('sw')||f.hasAttribute('data-nopeers'))return;var now=Date.now(),k,t;
  for(k=LBT.length-1;k>=0;k--)if(LBT[k].at<=now){t=LBT.splice(k,1)[0];lbSet(t.i,lbPose(t.i),1)}
- var vis=lbVis(),n=vis.length>40?2:1;
+ lbWave();var vis=lbVis(),n=vis.length>40?2:1;
  for(k=0;k<n&&vis.length;k++){var i=vis[Math.floor(Math.random()*vis.length)];if(LBT.some(function(x){return x.i===i}))continue;var home=lbHome(i),r=Math.random();
-  if(r<.18){LBT.push({i:i,at:now+5000+Math.random()*4000});lbSet(i,4,1)}
+  if(r<.1){var sp=[8,9,10,11][Math.floor(Math.random()*4)];LBT.push({i:i,at:now+2600+Math.random()*1800});lbSet(i,sp,1)}else if(r<.26){LBT.push({i:i,at:now+5000+Math.random()*4000});lbSet(i,4,1)}
   else{var pool=home===3?[3,3,3,1,2]:[0,1,2,5,6,0,1],np=pool[Math.floor(Math.random()*pool.length)];if(np===lbPose(i))np=pool[(pool.indexOf(np)+1)%pool.length];if(np!==lbPose(i))lbSet(i,np)}}}
 function lbReact(n){var now=Date.now(),c=lbVis().filter(function(i){var P=LBP[i];return P&&P.s>=.5&&P.x>230&&P.x<880&&!LBT.some(function(x){return x.i===i})}),k;
  for(k=0;k<n&&c.length;k++){var j=Math.floor(Math.random()*c.length),i=c.splice(j,1)[0];LBT.push({i:i,at:now+3600+Math.random()*1200});lbSet(i,7,1)}}
@@ -6559,7 +6570,7 @@ function chCtx(c,x){var s=chStats(),t0=0,gl=0,ps=[];try{t0=pgTodaySec()+(pgState
  c.wk=s.wk>=1800?hm(s.wk/60):'';c.n7=s.n7>=2?s.n7:'';c.best=s.best>=1800?hm(s.best/60):'';c.mo=s.mo>=7200?hm(s.mo/60):'';c.bl=s.bl>=3?s.bl:'';c.tdy=t0>=600?hm(t0/60):'';
  try{ps=v14Peers().filter(function(p){return p.f&&p.m>=4})}catch(e){}if(ps.length){var p=ps[Math.floor(Math.random()*ps.length)];c.pn=p.n;c.pm=p.m;c.ps=p.s}
  try{gl=v14().goalMin*60-t0}catch(e){}c.gl=gl>=900?hm(gl/60):'';c.ml=x&&x.ml?x.ml:'';return c}
-function chMix(k){var a=['crowd','month','future','peer','proof','hope'];if(k==='back'||k==='pause')a=['crowd','hope','future','proof'];return a[Math.floor(Math.random()*a.length)]}
+function chMix(k){var a=['crowd','month','future','peer','proof','hope'];if(CH().lite)a=['proof','peer','crowd'];if(k==='back'||k==='pause')a=['crowd','hope','future','proof'];return a[Math.floor(Math.random()*a.length)]}
 function chMile(d){return d&&MILES[d]?MILES[d]:''}
 function chMileFire(){var C=CH(),k=dayKey(),g=C.g;if(!g||g.k!==k)g=C.g={k:k};if(g.ml)return false;var t=chMile(chDays()||chDom());if(!t)return false;g.ml=1;pgSave();return cheer('mile',{ml:t})}
 function chBtns(k){var idle=!pgState.running;if(k==='nudge'||k==='slump'||k==='minday'||k==='push')return idle?'<div class="chbs"><button class="chgo" data-dp="nfg">▶ Start 10 min</button><button class="chhp" data-dp="nfo">Not feeling it?</button></div>':'';if(k==='pause'||k==='back')return '<button class="chhp" data-dp="nfo">Not feeling it? Tap here</button>';return ''}
@@ -6599,6 +6610,7 @@ NFD.p={ic:'💪',t:'Show me I can do this',h:'No pep talk this time, just eviden
   a.forEach(function(w){L.push('🌟 '+esc(w.t))});
   return '<div class="nfpf">'+L.join('<br>')+'</div>'+'<label>'+(C.ltr?'Your note to yourself (tap to edit)':'Write a note to yourself for hard days')+'<textarea id="nf-ltr" rows="3" maxlength="400" placeholder="e.g. You have done hard things before. Open the book, ten minutes, that is all.">'+esc(C.ltr||'')+'</textarea></label><div class="nft2"><button class="nft" data-dp="nfsv">Save my note</button></div>'},
  nt:'You don’t need to feel confident to do the next ten minutes. You just need to start.',go:'Start 10 minutes'};
+var _nfs=nfStart;nfStart=function(){_nfs.apply(this,arguments);try{setTimeout(function(){window.__lbd.react(4)},900)}catch(e){}};
 window._nfWin=function(){try{var C=CH(),k=dayKey(),a=C.wins||[],v='',i;for(i=a.length-1;i>=0;i--)if(a[i].k===k){v=a[i].t;break}return '<h4>🌟 One win from today</h4><input id="eo-win" maxlength="100" autocomplete="off" placeholder="Something you are glad you did, even a small one" value="'+ea(v)+'">'}catch(e){return ''}};
 document.addEventListener('input',function(e){var t=e.target;if(!t||!t.id)return;if(t.id==='eo-win'){clearTimeout(nfWT);nfWT=setTimeout(function(){try{var C=CH(),k=dayKey(),a=C.wins=C.wins||[],v=String(t.value||'').trim().slice(0,100),i,hit=false;for(i=a.length-1;i>=0;i--)if(a[i].k===k){hit=true;if(v)a[i].t=v;else a.splice(i,1);break}if(!hit&&v)a.push({k:k,t:v});C.wins=a.slice(-40);pgSave()}catch(x){}},400)}else if(t.id==='nf-d'||t.id==='nf-h'||t.id==='nf-c')nfCalc()});
 
@@ -6618,6 +6630,7 @@ var LBSK=['#f4d2b0','#e9bd98','#d9a07a','#c68b62','#b07650','#9a6240','#7d4f33',
 var lbDk=null;function lbDay(){var k=dayKey();if(lbDk&&lbDk[0]===k)return lbDk[1];var n=0;for(var i=0;i<k.length;i++)n=(n*31+k.charCodeAt(i))%9973;lbDk=[k,n];return n}
 function lbH(a,b){var x=Math.sin((a*127.1+b*311.7+lbDay())*43758.5453);return x-Math.floor(x)}
 function lbPick(L,a,b){return L[Math.floor(lbH(a,b)*L.length)]}
+var LBBOOK='<path d="M-28 346L0 342L28 346V348H-28Z" fill="#5a3a2a"/><path d="M-26 344L0 340V331L-26 335Z" fill="#f4ecd8"/><path d="M0 340L26 344V335L0 331Z" fill="#fbf5e4"/><path d="M0 331V340" stroke="#00000030" stroke-width="1.5"/><path d="M-20 337l14 2.4M-20 340l14 2.4M6 339.4l14-2.4M6 342.4l14-2.4" stroke="#b9ad92" stroke-width=".9"/>';
 function lbPerson(i,x,Y,s,on,pp){
  var sk=lbPick(LBSK,i,1),hr=lbPick(LBHR,i,2),sw=lbPick(LBSW,i,3),st=Math.floor(lbH(i,4)*8),ps=pp!=null?pp:lbPose(i),cl=Math.floor(lbH(i,12)*4),sc=lbPick(LBSW,i,15),
  gl=lbH(i,7)<.17,hp=lbH(i,6)<.15?lbPick(['#ffb35c','#6ecfb0','#7aa8ff','#e86a8a','#3a3a44'],i,14):0,tl=((lbH(i,13)-.5)*9).toFixed(1),mo=Math.floor(lbH(i,16)*3),ex=Math.floor(lbH(i,17)*8),lf=lbH(i,18)<.5;
@@ -6629,7 +6642,7 @@ function lbPerson(i,x,Y,s,on,pp){
  if(cl===1)o+='<path d="M-5 300v14M5 300v14" stroke="#f4ecd8" stroke-width="1.6" stroke-linecap="round"/>';
  if(cl===2)o+='<path d="M-10 290L0 306L-15 300Z" fill="#f6f1e6"/><path d="M10 290L0 306L15 300Z" fill="#f6f1e6"/>';
  if(cl===3)o+='<path d="M-8 290L0 318L8 290Z" fill="#f2e8d8"/><path d="M0 318V334" stroke="#00000026" stroke-width="1.2"/><circle cx="0" cy="324" r="1.5" fill="#00000040"/>';
- var down={0:1,1:1,2:1,3:1,5:1,6:1}[ps]===1;
+ var down={0:1,1:1,2:1,3:1,5:1,6:1,8:1,9:1}[ps]===1;
  var arms,hands='',prop='';
  if(ps===0){arms=sl('M-24 304Q-38 324 -22 338')+sl('M24 304Q38 324 22 338');hands=hd(-20,339)+hd(20,339);prop='<path d="M-28 346L0 342L28 346V348H-28Z" fill="#5a3a2a"/><path d="M-26 344L0 340V331L-26 335Z" fill="#f4ecd8"/><path d="M0 340L26 344V335L0 331Z" fill="#fbf5e4"/><path d="M0 331V340" stroke="#00000030" stroke-width="1.5"/><path d="M-20 337l14 2.4M-20 340l14 2.4M6 339.4l14-2.4M6 342.4l14-2.4" stroke="#b9ad92" stroke-width=".9"/>'}
  else if(ps===1){arms=sl('M-24 304Q-38 324 -22 338')+sl('M24 304Q38 322 16 338');hands=hd(-20,339)+hd(17,337);prop='<path d="M-24 346L18 346L24 335L-18 335Z" fill="#fbf5e4"/><path d="M-14 339h28M-12 342h22" stroke="#b9ad92" stroke-width="1"/><path d="M17 337l-9 6" stroke="#2d3a8c" stroke-width="2.4" stroke-linecap="round"/>'}
@@ -6639,6 +6652,10 @@ function lbPerson(i,x,Y,s,on,pp){
  else if(ps===5){arms=sl('M-24 304Q-38 324 -22 338')+sl('M24 304Q40 324 27 341');hands=hd(-20,339)+hd(27,343);prop='<path d="M-32 346L4 346L10 335L-26 335Z" fill="#fbf5e4"/><path d="M-24 339h26M-22 342h22" stroke="#b9ad92" stroke-width="1"/><path d="M-8 336V345M0 336V345" stroke="#d96c6c" stroke-width=".8"/><path d="M-12 338l-9 5" stroke="#2d3a8c" stroke-width="2.2" stroke-linecap="round"/><rect x="16" y="331" width="23" height="16" rx="2.4" fill="#2d3038"/><rect x="18.5" y="333" width="18" height="4.6" rx=".8" fill="#9fd8a6"/><g fill="#aab0bc"><circle cx="20.5" cy="340.6" r="1.3"/><circle cx="25" cy="340.6" r="1.3"/><circle cx="29.5" cy="340.6" r="1.3"/><circle cx="34" cy="340.6" r="1.3"/><circle cx="20.5" cy="344.4" r="1.3"/><circle cx="25" cy="344.4" r="1.3"/><circle cx="29.5" cy="344.4" r="1.3"/><circle cx="34" cy="344.4" r="1.3"/></g>'}
  else if(ps===6){arms=sl('M-24 304Q-38 324 -22 338')+sl('M24 304Q36 322 11 338');hands=hd(-20,339)+hd(10,339);prop='<path d="M-28 346L0 342L28 346V348H-28Z" fill="#5a3a2a"/><path d="M-26 344L0 340V331L-26 335Z" fill="#f4ecd8"/><path d="M0 340L26 344V335L0 331Z" fill="#fbf5e4"/><path d="M0 331V340" stroke="#00000030" stroke-width="1.5"/><path d="M-20 337l14 2.4M-20 340l14 2.4M6 339.4l14-2.4M6 342.4l14-2.4" stroke="#b9ad92" stroke-width=".9"/><rect x="26" y="334" width="4" height="4.5" fill="#ff7a9c"/><rect x="26" y="339" width="4" height="4.5" fill="#ffd84a"/><rect x="-30" y="335" width="4" height="4.5" fill="#6ecfb0"/><rect x="3" y="336.8" width="14" height="2.2" fill="#ffd84a" opacity=".65"/><path d="M11 338l9 -6" stroke="#ffd84a" stroke-width="3.6" stroke-linecap="round"/>'}
  else if(ps===7){arms=sl('M-24 304Q-38 324 -22 338')+sl('M24 304Q44 312 35 291');hands=hd(-20,339)+hd(35,287);prop='<path d="M-28 346L0 342L28 346V348H-28Z" fill="#5a3a2a"/><path d="M-26 344L0 340V331L-26 335Z" fill="#f4ecd8"/><path d="M0 340L26 344V335L0 331Z" fill="#fbf5e4"/><path d="M0 331V340" stroke="#00000030" stroke-width="1.5"/><path d="M-20 337l14 2.4M-20 340l14 2.4M6 339.4l14-2.4M6 342.4l14-2.4" stroke="#b9ad92" stroke-width=".9"/>'}
+ else if(ps===8){arms=sl('M-24 304Q-50 292 -42 250')+sl('M24 304Q50 292 42 250');hands=hd(-42,246)+hd(42,246);prop=LBBOOK}
+ else if(ps===9){arms=sl('M-24 304Q-38 324 -22 338')+sl('M24 304Q46 300 9 281');hands=hd(-20,339)+hd(8,279);prop=LBBOOK}
+ else if(ps===10){arms=sl('M-24 304Q-38 324 -22 338')+sl('M24 304Q50 310 15 284');hands=hd(-20,339)+hd(12,281);prop=LBBOOK+'<rect x="8" y="267" width="9" height="19" rx="2.4" fill="#7fb8d9" transform="rotate(-28 13 280)"/><rect x="9.5" y="264" width="6" height="4" rx="1" fill="#e9eef5" transform="rotate(-28 13 280)"/>'}
+ else if(ps===11){arms=sl('M-24 304Q-38 324 -22 338')+sl('M24 304Q52 292 24 250');hands=hd(22,246)+hd(-20,339);prop=LBBOOK}
  else{arms=sl('M-24 304Q-38 324 -22 338')+sl('M24 304Q38 324 22 338');hands=hd(-20,339)+hd(20,339);prop='<path d="M-24 346L24 346L28 335L-20 335Z" fill="#fbf5e4"/><path d="M-12 339h26M-10 342h20" stroke="#b9ad92" stroke-width="1"/><path d="M26 342l-14 -2" stroke="#d96c3a" stroke-width="2.6" stroke-linecap="round"/>'}
  var it=ex===0?'<path d="M36 332h11l-1.4 12h-8z" fill="#f2e6d4"/><path d="M47 335q5 1 3.6 5q-1 2.6-4 2.6" stroke="#f2e6d4" stroke-width="1.8" fill="none"/>':ex===1?'<rect x="-50" y="322" width="7" height="22" rx="2.4" fill="#7fb8d9"/><rect x="-49" y="319" width="5" height="4" rx="1" fill="#e9eef5"/>':ex===2?'<rect x="-56" y="338" width="20" height="5.5" fill="#8a4a3a"/><rect x="-54" y="332.5" width="17" height="5.5" fill="#3d5a80"/><rect x="-55" y="327" width="18" height="5.5" fill="#c9953c"/>':'';
  if(ex===4&&ps!==5)it='<rect x="38" y="332" width="14" height="13" rx="2" fill="#2d3038"/><rect x="40" y="334" width="10" height="3.6" rx=".6" fill="#9fd8a6"/><g fill="#aab0bc"><circle cx="41.5" cy="340" r="1"/><circle cx="45" cy="340" r="1"/><circle cx="48.5" cy="340" r="1"/><circle cx="41.5" cy="343" r="1"/><circle cx="45" cy="343" r="1"/><circle cx="48.5" cy="343" r="1"/></g>';
@@ -6646,7 +6663,7 @@ function lbPerson(i,x,Y,s,on,pp){
  else if(ex===6)it='<rect x="40" y="337" width="15" height="3.6" rx="1.7" fill="#ffd84a"/><rect x="42" y="342.4" width="15" height="3.6" rx="1.7" fill="#ff7a9c"/>';
  else if(ex===7)it='<rect x="40" y="335" width="13" height="11" fill="#ffe27a"/><path d="M42 339h9M42 342h7" stroke="#c9953c" stroke-width=".8"/>';
  if(!lf&&it)it='<g transform="scale(-1 1)">'+it+'</g>';
- o+=arms+'<g transform="rotate('+tl+' 0 284)">';
+ o+=arms+'<g transform="rotate('+(+tl+(ps===8?-5:ps===11?6:0))+' 0 284)">';
  if(st===1)o+='<path d="M-22 264A22 22 0 0 1 22 264V296H12V272H-12V296H-22Z" fill="'+hr+'"/>';
  if(st===6)o+='<path d="M-23 264A23 23 0 0 1 23 264V285Q0 291 -23 285Z" fill="'+hr+'"/>';
  if(st===5)o+='<path d="M14 262C34 262 38 286 30 304C26 290 20 280 12 274Z" fill="'+hr+'"/>';
@@ -6662,7 +6679,7 @@ function lbPerson(i,x,Y,s,on,pp){
  o+='<path d="M-11 261.5q4-3 8-.5M3 261q4-2.5 8 .5" stroke="'+bc+'" stroke-width="1.7" fill="none" stroke-linecap="round"/>';
  if(down)o+='<ellipse cx="-7" cy="267.4" rx="3.2" ry="3.3" fill="#fff"/><ellipse cx="7" cy="267.4" rx="3.2" ry="3.3" fill="#fff"/><circle cx="-7" cy="269.6" r="1.9" fill="#2a1d1c"/><circle cx="7" cy="269.6" r="1.9" fill="#2a1d1c"/><path d="M-10.6 266.8Q-7 262.6 -3.4 266.8Z" fill="'+sk+'"/><path d="M3.4 266.8Q7 262.6 10.6 266.8Z" fill="'+sk+'"/><path d="M-10.6 266.8Q-7 264.6 -3.4 266.8M3.4 266.8Q7 264.6 10.6 266.8" stroke="#2a1d1c" stroke-width="1.1" fill="none" stroke-linecap="round"/>';
  else{var gx=ps===4?(lf?-1.6:1.6):0,gy=ps===4?-1.2:0;o+='<ellipse cx="-7" cy="267" rx="3.2" ry="3.6" fill="#fff"/><ellipse cx="7" cy="267" rx="3.2" ry="3.6" fill="#fff"/><circle cx="'+(-7+gx)+'" cy="'+(268.2+gy)+'" r="1.9" fill="#2a1d1c"/><circle cx="'+(7+gx)+'" cy="'+(268.2+gy)+'" r="1.9" fill="#2a1d1c"/><circle cx="'+(-6.3+gx)+'" cy="'+(267.4+gy)+'" r=".7" fill="#fff"/><circle cx="'+(7.7+gx)+'" cy="'+(267.4+gy)+'" r=".7" fill="#fff"/>'}
- o+=ps===7?'<path d="M-5 275q5 6 10 0" stroke="#7a3a3a" stroke-width="1.6" fill="#ffffff55" stroke-linecap="round"/>':mo===0?'<path d="M-4 276q4 3.5 8 0" stroke="#7a3a3a" stroke-width="1.5" fill="none" stroke-linecap="round"/>':mo===1?'<path d="M-3 277h6" stroke="#7a3a3a" stroke-width="1.5" stroke-linecap="round"/>':'<path d="M-3 276.6q3 2 6 0" stroke="#7a3a3a" stroke-width="1.4" fill="none" stroke-linecap="round"/>';
+ o+=ps===9||ps===8?'<ellipse cx="0" cy="277" rx="3.6" ry="4.6" fill="#6a2a2a"/>':ps===7?'<path d="M-5 275q5 6 10 0" stroke="#7a3a3a" stroke-width="1.6" fill="#ffffff55" stroke-linecap="round"/>':mo===0?'<path d="M-4 276q4 3.5 8 0" stroke="#7a3a3a" stroke-width="1.5" fill="none" stroke-linecap="round"/>':mo===1?'<path d="M-3 277h6" stroke="#7a3a3a" stroke-width="1.5" stroke-linecap="round"/>':'<path d="M-3 276.6q3 2 6 0" stroke="#7a3a3a" stroke-width="1.4" fill="none" stroke-linecap="round"/>';
  if(gl)o+='<circle cx="-7" cy="267.4" r="5.6" fill="#ffffff12" stroke="#2a2a2a" stroke-width="1.2"/><circle cx="7" cy="267.4" r="5.6" fill="#ffffff12" stroke="#2a2a2a" stroke-width="1.2"/><path d="M-1.4 267h2.8M-12.6 266l-6 -1.2M12.6 266l6 -1.2" stroke="#2a2a2a" stroke-width="1.1" fill="none"/>';
  if(hp)o+='<path d="M-20 266A20 20 0 0 1 20 266" stroke="'+hp+'" stroke-width="4" fill="none"/><ellipse cx="-20" cy="270" rx="5" ry="8" fill="'+hp+'"/><ellipse cx="20" cy="270" rx="5" ry="8" fill="'+hp+'"/>';
  return o+'</g>'+it+prop+hands+'</g>'}
@@ -6689,7 +6706,7 @@ var _lbs=swSceneSvg;swSceneSvg=function(){var h=_lbs.apply(this,arguments);
  h=h.replace('<clipPath id="swWin">','<clipPath id="swWinA"><path d="M560 330V250A125 178 0 0 1 810 250V330Z"/></clipPath><clipPath id="swWin">');
  h=h.replace('<rect x="560" y="70" width="250" height="260" rx="6" fill="none" stroke="var(--frame)" stroke-width="9"/>','<rect class="wfr" x="560" y="70" width="250" height="260" rx="6" fill="none" stroke="var(--frame)" stroke-width="9"/><path class="wfa" d="M560 330V250A125 178 0 0 1 810 250V330Z" fill="none" stroke="var(--frame)" stroke-width="9"/><path class="g-lib" d="M643 90V330M727 90V330M560 140H810" stroke="var(--frame)" stroke-width="4" fill="none" opacity=".92"/>');
  return h};
-function lbSync(){var f=$('fm');if(!f||!f.classList.contains('sw'))return;var g=f.querySelector('#lbcrowd');if(!g)return;if((lbTk++)%2===0)lbLife();var now=Date.now();g.querySelectorAll('.lbs').forEach(function(e){var on=lbOn(+e.getAttribute('data-i'),now)?'1':'0';if(e.style.opacity!==on)e.style.opacity=on})}
+function lbSync(){var f=$('fm');if(!f||!f.classList.contains('sw'))return;var g=f.querySelector('#lbcrowd');if(!g)return;if(!g.__arr){g.__arr=1;lbArrive(g)}if((lbTk++)%2===0)lbLife();var now=Date.now();g.querySelectorAll('.lbs').forEach(function(e){var on=lbOn(+e.getAttribute('data-i'),now)?'1':'0';if(e.style.opacity!==on)lbFlip(e,on)})}
 
 var V='',vman=0;
 function tmTxt(d){return d.tm.slice(0,3).map(function(x){return esc(x.t)+' '+hm(x.b)}).join(', ')+(d.tm.length>3?' +'+(d.tm.length-3)+' more':'')}
@@ -7046,5 +7063,9 @@ pgMigrate();envApply();navBuild();showHome();navSync();
 #bgnf .nfxx{position:absolute;top:12px;right:12px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font:700 14px system-ui;cursor:pointer;padding:0;line-height:1}
 .v14-cust .v14b{border:0;border-radius:99px;padding:9px 16px;font:700 13px system-ui;background:var(--pg-accent,#3d9b5c);color:#fff;cursor:pointer}
 @media (prefers-reduced-motion:reduce){#bgnf .nfbc{transition:none}}
+</style>
+<style id="v81">
+.sw #lbcrowd .lbs{transition:opacity 1.6s ease,translate 2.4s ease-out}
+@media (prefers-reduced-motion:reduce){.sw #lbcrowd .lbs{transition:opacity .4s}}
 </style>
 </body></html>
